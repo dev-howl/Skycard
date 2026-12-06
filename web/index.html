@@ -154,8 +154,13 @@ body:hover .native-close,.native-close:focus-visible{opacity:1}
 html.native-pill .native-close{left:12px;right:auto}
 
 /* ---- Phones (set by the class script in <head>): fluid, full-screen card ---- */
-html.phone{height:100dvh;padding:0;background:linear-gradient(var(--mobile-sky-top,#222e3b),var(--mobile-sky-bottom,#22272e))}
+html.phone{height:100dvh;padding:0;background-color:var(--mobile-sky-top,#222e3b)}
 html.phone body{background:none}
+.mobile-viewport-edge{display:none}
+/* Safari can extend the solid color of a fixed element into its toolbar. */
+html.mobile-web .mobile-viewport-edge{display:block;position:fixed;inset-inline:0;z-index:1;pointer-events:none}
+.mobile-viewport-top{top:0;height:max(12px,env(safe-area-inset-top));background-color:var(--mobile-sky-top,#222e3b)}
+.mobile-viewport-bottom{bottom:0;height:max(12px,env(safe-area-inset-bottom));background-color:var(--mobile-sky-bottom,#22272e)}
 
 html.phone body{height:100%;padding:0;gap:0;justify-content:flex-start;overflow-x:hidden;overflow-y:auto}
 html.phone #w,html.phone #w.sz-s,html.phone #w.sz-m,html.phone #w.sz-l{width:100%!important;max-width:none;height:auto!important;min-height:max(520px,100dvh);flex:1 1 auto!important;border-radius:0;box-shadow:none}
@@ -216,6 +221,7 @@ html.xs .pl2{padding:6px 7px;font-size:10.5px}
     const preview = new URLSearchParams(location.search).has('phone') && innerWidth <= 600;
     const phone = !desktop && (handset.matches || preview || window.Capacitor?.isNativePlatform?.());
     root.classList.toggle('phone', !!phone);
+    root.classList.toggle('mobile-web', !!phone && !window.Capacitor?.isNativePlatform?.());
     root.classList.toggle('xs', !!phone && innerWidth <= 360);
   }
   layout();
@@ -1184,6 +1190,8 @@ if(key!==HK){HK=key;hero.innerHTML=heroHTML(k,n);hero.dataset.k=k;hero.dataset.n
 R();
 })();
 </script>
+<div class="mobile-viewport-edge mobile-viewport-top" aria-hidden="true"></div>
+<div class="mobile-viewport-edge mobile-viewport-bottom" aria-hidden="true"></div>
 <script>/* Skycard shell: platform hooks. Runs after the widget scripts and wraps R(). */
 (()=>{
 'use strict';
