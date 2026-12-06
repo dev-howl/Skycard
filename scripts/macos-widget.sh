@@ -17,8 +17,8 @@ for arch in arm64 x86_64; do
 done
 xcrun lipo -create "$work_dir/SkycardWidget-arm64" "$work_dir/SkycardWidget-x86_64" \
     -output "$extension/Contents/MacOS/SkycardWidget"
-xcrun lipo -verify_arch arm64 x86_64 "$extension/Contents/MacOS/SkycardWidget"
-xcrun lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/skycard"
+xcrun lipo "$extension/Contents/MacOS/SkycardWidget" -verify_arch arm64 x86_64
+xcrun lipo "$app/Contents/MacOS/skycard" -verify_arch arm64 x86_64
 
 identity="${APPLE_SIGNING_IDENTITY:--}"
 codesign --force --sign "$identity" --entitlements macos-widget/widget.entitlements "$extension"
