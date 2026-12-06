@@ -3,6 +3,7 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 permissions:
   contents: write
   pages: write
@@ -67,7 +68,7 @@ jobs:
       - name: Name signed updater bundle
         shell: pwsh
         run: |
-          $archive = Get-ChildItem src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.zip | Select-Object -First 1
+          $archive = Get-ChildItem src-tauri/target/x86_64-pc-windows-msvc/release/bundle -Recurse -File | Where-Object { $_.Name -match '\.nsis\.zip$' } | Select-Object -First 1
           if (!$archive) { throw 'Tauri did not create the signed NSIS updater archive' }
           Copy-Item $archive.FullName Skycard-0.1.2-Windows-x64.nsis.zip
           Copy-Item "$($archive.FullName).sig" Skycard-0.1.2-Windows-x64.nsis.zip.sig
@@ -112,9 +113,6 @@ jobs:
 
   web:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -130,12 +128,6 @@ jobs:
           name: skycard-web
           path: Skycard-0.1.2-web.zip
           if-no-files-found: error
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: web
-      - uses: actions/deploy-pages@v4
-        id: deployment
 
   release:
     runs-on: ubuntu-latest
