@@ -1,0 +1,180 @@
+name: Publish Skycard release
+on:
+  push:
+    tags:
+      - 'v*'
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: skycard-release
+  cancel-in-progress: false
+jobs:
+  macos:
+    runs-on: macos-latest
+    env:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install universal architectures
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: npm ci
+      - run: npm run check
+      - name: Build macOS app
+        run: npm run desktop:build -- --target universal-apple-darwin --bundles app
+      - name: Embed WidgetKit and create DMG
+        run: bash scripts/macos-widget.sh
+      - name: Name signed updater bundle
+        run: |
+          bundle=src-tauri/target/universal-apple-darwin/release/bundle/macos
+          cp "$bundle"/*.app.tar.gz "Skycard-0.1.2-macOS-universal.app.tar.gz"
+          cp "$bundle"/*.app.tar.gz.sig "Skycard-0.1.2-macOS-universal.app.tar.gz.sig"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skycard-macos
+          path: |
+            src-tauri/target/universal-apple-darwin/release/bundle/dmg/Skycard-0.1.2-macOS-universal.dmg
+            Skycard-0.1.2-macOS-universal.app.tar.gz
+            Skycard-0.1.2-macOS-universal.app.tar.gz.sig
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    env:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      - run: npm run check
+      - name: Build Windows installer
+        run: npm run desktop:build -- --target x86_64-pc-windows-msvc --bundles nsis
+      - name: Name release asset
+        shell: pwsh
+        run: Get-ChildItem src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName Skycard-0.1.2-Windows-x64.exe }
+      - name: Name signed updater bundle
+        shell: pwsh
+        run: |
+          $archive = Get-ChildItem src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.zip | Select-Object -First 1
+          if (!$archive) { throw 'Tauri did not create the signed NSIS updater archive' }
+          Copy-Item $archive.FullName Skycard-0.1.2-Windows-x64.nsis.zip
+          Copy-Item "$($archive.FullName).sig" Skycard-0.1.2-Windows-x64.nsis.zip.sig
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skycard-windows
+          path: |
+            Skycard-0.1.2-Windows-x64.exe
+            Skycard-0.1.2-Windows-x64.nsis.zip
+            Skycard-0.1.2-Windows-x64.nsis.zip.sig
+          if-no-files-found: error
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platforms;android-36
+      - run: npm ci
+      - run: npm run check
+      - run: npm run android:sync
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build Android APK
+        run: bash -euc 'for attempt in 1 2 3; do ./gradlew assembleDebug && break; if [ "$attempt" -eq 3 ]; then exit 1; fi; sleep "$((30 * attempt))"; done'
+        working-directory: android
+      - name: Name release asset
+        run: cp android/app/build/outputs/apk/debug/*.apk Skycard-0.1.2-Android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skycard-android
+          path: Skycard-0.1.2-Android.apk
+          if-no-files-found: error
+
+  web:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Package web app
+        run: cd web && zip -r ../Skycard-0.1.2-web.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skycard-web
+          path: Skycard-0.1.2-web.zip
+          if-no-files-found: error
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - uses: actions/deploy-pages@v4
+        id: deployment
+
+  release:
+    runs-on: ubuntu-latest
+    needs: [macos, windows, android, web]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          pattern: skycard-*
+          merge-multiple: true
+      - name: Generate SHA-256 checksums
+        run: cd release-assets && sha256sum * > SHA256SUMS.txt
+      - name: Create signed updater manifest
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          tag = os.environ['RELEASE_TAG']
+          version = tag.removeprefix('v')
+          root = 'https://github.com/dev-howl/Skycard/releases/download/' + tag + '/'
+          assets = Path('release-assets')
+          mac = 'Skycard-' + version + '-macOS-universal.app.tar.gz'
+          windows = 'Skycard-' + version + '-Windows-x64.nsis.zip'
+          manifest = {
+            'version': version,
+            'notes': 'https://github.com/dev-howl/Skycard/releases/tag/' + tag,
+            'platforms': {
+              'macos-universal': {'url': root + mac, 'signature': (assets / (mac + '.sig')).read_text().strip()},
+              'windows-x86_64': {'url': root + windows, 'signature': (assets / (windows + '.sig')).read_text().strip()}
+            }
+          }
+          (assets / 'latest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+          PY
+      - name: Include manifest in checksums
+        run: cd release-assets && sha256sum latest.json >> SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Skycard 0.1.2
+          generate_release_notes: true
+          files: release-assets/*

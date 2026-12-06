@@ -22,7 +22,11 @@ codesign --force --sign "$identity" --entitlements macos-widget/widget.entitleme
 codesign --force --sign "$identity" "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 
+archive="$bundle/macos/Skycard.app.tar.gz"
+tar -czf "$archive" -C "$bundle/macos" Skycard.app
+npm run tauri -- signer sign "$archive" --app-version "$(node -p "require('./package.json').version")"
+
 ditto "$app" "$work_dir/image/Skycard.app"
 ln -s /Applications "$work_dir/image/Applications"
 hdiutil create -volname Skycard -srcfolder "$work_dir/image" -format UDZO \
-    "$bundle/dmg/Skycard-0.1.1-macOS-universal.dmg"
+    "$bundle/dmg/Skycard-0.1.2-macOS-universal.dmg"

@@ -5,6 +5,41 @@ use tauri::{
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     AppHandle, Manager,
 };
+use tauri::State;
+use tauri_plugin_updater::{Update, UpdaterExt};
+
+#[derive(Default)]
+struct PendingUpdate(std::sync::Mutex<Option<(Update, Vec<u8>)>>);
+
+#[tauri::command]
+async fn prepare_update(app: AppHandle, pending: State<'_, PendingUpdate>) -> Result<Option<String>, String> {
+    #[cfg(target_os = "macos")]
+    let updater = app.updater_builder().target("macos-universal").build().map_err(|e| e.to_string())?;
+    #[cfg(not(target_os = "macos"))]
+    let updater = app.updater().map_err(|e| e.to_string())?;
+
+    let Some(update) = updater.check().await.map_err(|e| e.to_string())? else {
+        return Ok(None);
+    };
+    let version = update.version.clone();
+    let bytes = update.download(|_, _| {}, || {}).await.map_err(|e| e.to_string())?;
+    update.verify(&bytes).map_err(|e| e.to_string())?;
+    *pending.0.lock().map_err(|e| e.to_string())? = Some((update, bytes));
+    Ok(Some(version))
+}
+
+#[tauri::command]
+fn install_prepared_update(app: AppHandle, pending: State<'_, PendingUpdate>) -> Result<(), String> {
+    let Some((update, bytes)) = pending.0.lock().map_err(|e| e.to_string())?.take() else {
+        return Err("No verified update is ready to install".into());
+    };
+    update.restart_after_install(true).install(&bytes).map_err(|e| e.to_string())?;
+    #[cfg(target_os = "macos")]
+    app.restart();
+    #[cfg(not(target_os = "macos"))]
+    let _ = app;
+    Ok(())
+}
 
 #[tauri::command]
 fn set_tray(app: AppHandle, title: String, visible: bool) -> Result<(), String> {
@@ -42,6 +77,8 @@ fn set_widget_city(payload: String) -> Result<(), String> {
 
 fn main() {
     tauri::Builder::default()
+        .manage(PendingUpdate::default())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_autostart::Builder::new().build())
         .setup(|app| {
             #[cfg(target_os = "macos")]
@@ -72,7 +109,7 @@ fn main() {
             tray.build(app)?;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![set_tray, set_widget_city])
+        .invoke_handler(tauri::generate_handler![set_tray, set_widget_city, prepare_update, install_prepared_update])
         .run(tauri::generate_context!())
         .expect("Skycard could not start");
 }
