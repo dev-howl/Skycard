@@ -23,7 +23,7 @@ Run **Build desktop installers** in GitHub Actions to produce both installer art
 
 ## Android
 
-Install Node.js 24 or newer and the [Capacitor 9 Android prerequisites](https://capacitorjs.com/docs/getting-started/environment-setup). Run `npm ci`, then `npm run android:sync` to generate or refresh the Android project and apply the launcher icons. Open it with `npm run android:open`.
+Install Node.js 24 or newer and the [Capacitor 8 Android prerequisites](https://capacitorjs.com/docs/v8/getting-started/environment-setup). Run `npm ci`, then `npm run android:sync` to generate or refresh the Android project and apply the launcher icons. Open it with `npm run android:open`.
 
 Run **Build Android test APK** in GitHub Actions for a debug APK. Google Play publishing requires a signed release bundle.
 
