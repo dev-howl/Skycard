@@ -156,10 +156,6 @@ html.native-pill .native-close{left:12px;right:auto}
 /* ---- Phones (set by the class script in <head>): fluid, full-screen card ---- */
 html.phone{height:100dvh;padding:0;background:linear-gradient(var(--mobile-sky-top,#222e3b),var(--mobile-sky-bottom,#22272e))}
 html.phone body{background:none}
-.fullscreen-help{max-width:min(340px,calc(100% - 36px));margin:auto;padding:20px;border:1px solid #72859c;border-radius:20px;background:#222e3b;color:white}
-.fullscreen-help::backdrop{background:#0008}
-.fullscreen-help p{margin:10px 0 16px}
-.fullscreen-help button{padding:7px 14px;border-radius:12px;background:#39719a}
 
 html.phone body{height:100%;padding:0;gap:0;justify-content:flex-start;overflow-x:hidden;overflow-y:auto}
 html.phone #w,html.phone #w.sz-s,html.phone #w.sz-m,html.phone #w.sz-l{width:100%!important;max-width:none;height:auto!important;min-height:max(520px,100dvh);flex:1 1 auto!important;border-radius:0;box-shadow:none}
@@ -282,13 +278,7 @@ if(S.v<2||S.v==4||S.v==5)return homeCard(d);if(0)return `<div class=gl><h4>Air Q
 <div class=gl><h4>Cloud Cover<svg width=22 height=22 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.6 stroke-linejoin=round><path d="M7 19h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 12.5 3.3 3.3 0 0 0 7 19z"/></svg></h4><div class=row><div><b>${d.cl}%</b><p>${cl}</p></div><div class=tr><i style="width:${Math.max(8,d.cl)}%"></i></div></div></div>`;
 if(S.v==1){const a=Math.min(...d.hr),b=Math.max(...d.hr),h=Math.floor(S.tod);return `<div class=gl><div class=hr>${d.hr.map((v,i)=>`<div><span>${T(v)}°</span><u style="height:${14+(v-a)/((b-a)||1)*34}px"></u><s>${(((h+i)%24)%12||12)+((h+i)%24<12?'a':'p')}</s></div>`).join('')}</div></div>`}
 if(S.v==2)return `<div class=gl><div class=ls>${S.add.filter(i=>i!==autoCity).map(i=>{const c=C[i];return `<div data-c=${S.add.indexOf(i)} class="${i==S.add[S.ci]?'on':''}">${htmlText(c.n)}<span>${htmlText(c.k)} · ${T(c.t)}°</span></div>`}).join('')}</div></div>`;
-return `<div class=gl><div class=st><div>Temp${seg('u',[['C','°C'],['F','°F']])}</div><div>Wind${seg('w',[['kmh','km/h'],['mph','mph'],['ms','m/s']])}</div><div data-setting=desktop>Launch at login${seg('login',[[0,'Off'],[1,'On']])}</div><div data-setting=desktop>Menu bar mini${seg('mb',[[0,'Off'],[1,'On']])}</div><div data-setting=position>Size${seg('sz',[['s','Small'],['m','Medium'],['l','Large']])}</div><div>Skin${seg('skin',[['sky','Sky'],['pill','Pill']])}</div><div ${S.skin=='pill'?'':'class=dis inert'}>Pill look${seg('look',[['auto','Auto'],['light','Light'],['dark','Dark']])}</div><div data-setting=position>Lock position${seg('lock',[[0,'Off'],[1,'On']])}</div><div>Postcard<div class=sg><button data-pc=1>${PCL}</button></div></div>${mobileDisplaySetting()}<div class=ur><span class=updt>${weatherStatus(d)}</span><div class=sg><button data-rf=1>Refresh</button></div></div><div class=sig>howl.dev</div></div></div>`};
-function mobileDisplaySetting(){
-  if(!document.documentElement.classList.contains('phone')||window.Capacitor?.isNativePlatform?.()||
-    navigator.standalone||matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches)return '';
-  const label=document.fullscreenEnabled?'Enter fullscreen':'Home screen setup';
-  return `<div>Display<div class=sg><button data-fullscreen>${label}</button></div></div>`;
-}
+return `<div class=gl><div class=st><div>Temp${seg('u',[['C','°C'],['F','°F']])}</div><div>Wind${seg('w',[['kmh','km/h'],['mph','mph'],['ms','m/s']])}</div><div data-setting=desktop>Launch at login${seg('login',[[0,'Off'],[1,'On']])}</div><div data-setting=desktop>Menu bar mini${seg('mb',[[0,'Off'],[1,'On']])}</div><div data-setting=position>Size${seg('sz',[['s','Small'],['m','Medium'],['l','Large']])}</div><div>Skin${seg('skin',[['sky','Sky'],['pill','Pill']])}</div><div ${S.skin=='pill'?'':'class=dis inert'}>Pill look${seg('look',[['auto','Auto'],['light','Light'],['dark','Dark']])}</div><div data-setting=position>Lock position${seg('lock',[[0,'Off'],[1,'On']])}</div><div>Postcard<div class=sg><button data-pc=1>${PCL}</button></div></div><div class=ur><span class=updt>${weatherStatus(d)}</span><div class=sg><button data-rf=1>Refresh</button></div></div><div class=sig>howl.dev</div></div></div>`};
 function skyPalette(P){
   const s=P.s,warmth=P.day?Math.max(0,1-s*2.2):0,hue=Math.round(205-180*warmth);
   return {
@@ -1194,11 +1184,6 @@ if(key!==HK){HK=key;hero.innerHTML=heroHTML(k,n);hero.dataset.k=k;hero.dataset.n
 R();
 })();
 </script>
-<dialog id="fullscreen-help" class="fullscreen-help" aria-labelledby="fullscreen-title">
-  <strong id="fullscreen-title">Open Skycard as an app</strong>
-  <p>On iPhone, open Skycard in Safari. Tap Share, then Add to Home Screen. Turn on Open as Web App if shown, then launch Skycard from its new icon.</p>
-  <form method="dialog"><button>Done</button></form>
-</dialog>
 <script>/* Skycard shell: platform hooks. Runs after the widget scripts and wraps R(). */
 (()=>{
 'use strict';
@@ -1284,15 +1269,16 @@ const Rs=R;R=function(){Rs();tidy();native()};
 /* rotate / resize: rebuild layout-dependent parts (radar canvas sizes) */
 let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{rKey='';R()},150)});
 
-const fullscreenHelp=document.getElementById('fullscreen-help');
-document.addEventListener('click',async event=>{
-  if(!event.target.closest('[data-fullscreen]'))return;
-  if(document.fullscreenEnabled){
-    try { await de.requestFullscreen(); return; } catch {}
-  }
-  fullscreenHelp.showModal();
-});
-document.addEventListener('fullscreenchange',()=>R());
+if(!TAURI&&!CAP&&document.fullscreenEnabled&&typeof de.requestFullscreen==='function'&&
+  !navigator.standalone&&!matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches){
+  const enterMobileFullscreen=event=>{
+    if(!phone()||!event.isTrusted||navigator.userActivation?.isActive===false||
+      event.target.closest('input,textarea,select,[contenteditable],[data-pc],a[href]'))return;
+    document.removeEventListener('click',enterMobileFullscreen,true);
+    if(!document.fullscreenElement)de.requestFullscreen().catch(()=>{});
+  };
+  document.addEventListener('click',enterMobileFullscreen,true);
+}
 
 /* offline support for the web app (not inside the native wrappers) */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!TAURI&&!CAP){
