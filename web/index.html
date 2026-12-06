@@ -155,13 +155,18 @@ html.native-pill .native-close{left:12px;right:auto}
 
 /* ---- Phones (set by the class script in <head>): fluid, full-screen card ---- */
 html.phone{height:100dvh;padding:0;background-color:var(--mobile-sky-top,#222e3b)}
+html.mobile-web{--mobile-edge-top:max(14px,env(safe-area-inset-top));--mobile-edge-bottom:max(14px,env(safe-area-inset-bottom))}
 html.phone body{background:none}
 .mobile-viewport-edge{display:none}
 /* Safari can extend the solid color of a fixed element into its toolbar. */
 html.mobile-web .mobile-viewport-edge{display:block;position:fixed;inset-inline:0;z-index:1;pointer-events:none}
-.mobile-viewport-top{top:0;height:max(12px,env(safe-area-inset-top));background-color:var(--mobile-sky-top,#222e3b)}
-.mobile-viewport-bottom{bottom:0;height:max(12px,env(safe-area-inset-bottom));background-color:var(--mobile-sky-bottom,#22272e)}
+.mobile-viewport-top{top:0;height:var(--mobile-edge-top);background-color:var(--mobile-sky-top,#222e3b)}
+.mobile-viewport-bottom{bottom:0;height:var(--mobile-edge-bottom);background-color:var(--mobile-sky-bottom,#22272e)}
 
+/* Blend the scene into the exact colors Safari samples at both viewport edges. */
+html.mobile-web #sky::after,html.mobile-web #pw::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to bottom,var(--mobile-sky-top,#222e3b) var(--mobile-edge-top),transparent calc(var(--mobile-edge-top) + 42px)),
+    linear-gradient(to top,var(--mobile-sky-bottom,#22272e) var(--mobile-edge-bottom),transparent calc(var(--mobile-edge-bottom) + 52px))}
 html.phone body{height:100%;padding:0;gap:0;justify-content:flex-start;overflow-x:hidden;overflow-y:auto}
 html.phone #w,html.phone #w.sz-s,html.phone #w.sz-m,html.phone #w.sz-l{width:100%!important;max-width:none;height:auto!important;min-height:max(520px,100dvh);flex:1 1 auto!important;border-radius:0;box-shadow:none}
 html.phone #w .pn,html.phone #w.sz-l .pn{flex:1 1 0!important;height:auto!important;min-height:150px}
@@ -1246,16 +1251,36 @@ function shareWidget(invoke,city){
   image.src='data:image/svg+xml,'+encodeURIComponent(svg);
 }
 
+const edgeCanvas=document.createElement('canvas');
+edgeCanvas.width=edgeCanvas.height=1;
+const edgeContext=edgeCanvas.getContext('2d',{willReadFrequently:true});
+const themeMeta=document.querySelector('meta[name="theme-color"]');
+let lastEdgePalette='';
+function syncMobileEdges(){
+  const palette=skyPalette(sun(cd())),pill=S.skin==='pill',lightPill=$('#pw').classList.contains('lt');
+  const overlay=pill?'':$('#ov').style.backgroundColor;
+  const colors=pill?(lightPill?['#ffffff','#e9edf2']:['#1b1b1d','#0b0b0c']):[palette.top,palette.bottom];
+  const key=colors.join('|')+'|'+overlay;
+  if(key===lastEdgePalette)return;
+  lastEdgePalette=key;
+  const [top,bottom]=colors.map(color=>{
+    if(!overlay||!edgeContext)return color;
+    edgeContext.fillStyle=color;
+    edgeContext.fillRect(0,0,1,1);
+    edgeContext.fillStyle=overlay;
+    edgeContext.fillRect(0,0,1,1);
+    const [red,green,blue]=edgeContext.getImageData(0,0,1,1).data;
+    return `rgb(${red}, ${green}, ${blue})`;
+  });
+  de.style.setProperty('--mobile-sky-top',top);
+  de.style.setProperty('--mobile-sky-bottom',bottom);
+  themeMeta.content=top;
+}
+
 /* tidy the UI for the platform it runs on */
 function tidy(){
   const w=document.getElementById('w');
-  if(phone()&&!CAP){
-    const palette=skyPalette(sun(cd()));
-    de.style.setProperty('--mobile-sky-top',palette.top);
-    de.style.setProperty('--mobile-sky-bottom',palette.bottom);
-    const theme=document.querySelector('meta[name="theme-color"]');
-    if(theme.content!==palette.top)theme.content=palette.top;
-  }
+  if(phone()&&!CAP)syncMobileEdges();
   if(phone()&&w){w.className=w.className.replace(/\bsz-[sm]\b/,'sz-l').replace(/\bmv\b/,'').trim();S.lock=1}
 
 }
