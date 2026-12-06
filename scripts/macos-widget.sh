@@ -6,17 +6,14 @@ app="$bundle/macos/Skycard.app"
 extension="$app/Contents/PlugIns/SkycardWidget.appex"
 work_dir="$(mktemp -d)"
 trap 'rm -r "$work_dir"' EXIT
-mkdir -p "$extension/Contents/MacOS" "$bundle/dmg" "$work_dir/image"
-cp macos-widget/Info.plist "$extension/Contents/Info.plist"
-plutil -lint "$extension/Contents/Info.plist"
+mkdir -p "$app/Contents/PlugIns" "$bundle/dmg" "$work_dir/image"
 
-sdk="$(xcrun --sdk macosx --show-sdk-path)"
-for arch in arm64 x86_64; do
-    xcrun swiftc -sdk "$sdk" -target "$arch-apple-macos14.0" -parse-as-library -application-extension -O \
-        macos-widget/SkycardWidget.swift -o "$work_dir/SkycardWidget-$arch"
-done
-xcrun lipo -create "$work_dir/SkycardWidget-arm64" "$work_dir/SkycardWidget-x86_64" \
-    -output "$extension/Contents/MacOS/SkycardWidget"
+# Build with Xcode's app-extension target so WidgetKit gets its native launch entry point.
+xcodebuild -project macos-widget/SkycardWidget.xcodeproj -target SkycardWidget \
+    -configuration Release -sdk macosx ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
+    CODE_SIGNING_ALLOWED=NO CONFIGURATION_BUILD_DIR="$work_dir/widget" build
+ditto "$work_dir/widget/SkycardWidget.appex" "$extension"
+plutil -lint "$extension/Contents/Info.plist"
 xcrun lipo "$extension/Contents/MacOS/SkycardWidget" -verify_arch arm64 x86_64
 xcrun lipo "$app/Contents/MacOS/skycard" -verify_arch arm64 x86_64
 
@@ -28,4 +25,4 @@ codesign --verify --deep --strict --verbose=2 "$app"
 ditto "$app" "$work_dir/image/Skycard.app"
 ln -s /Applications "$work_dir/image/Applications"
 hdiutil create -volname Skycard -srcfolder "$work_dir/image" -format UDZO \
-    "$bundle/dmg/Skycard-0.1.0-macOS-universal.dmg"
+    "$bundle/dmg/Skycard-0.1.1-macOS-universal.dmg"

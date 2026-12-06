@@ -143,15 +143,31 @@ html:not(.tauri) #w .st>[data-setting=desktop],html.phone #w .st>[data-setting=p
 <style>/* Skycard shell: phones, PWA and native wrappers. Loaded after the widget's own CSS. */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
 html,body{overscroll-behavior-y:contain}
+#w.sz-s.settings-open>.mid,#w.sz-s.settings-open #hero{display:none}
+#w.sz-s.settings-open>.pn{position:relative;inset:auto;flex:1 1 0;min-height:0}
+#w.sz-s.settings-open>.pn>.gl{justify-content:flex-start;background:#edf4fb;backdrop-filter:none}
+#w.sz-s.settings-open.nvd>.pn>.gl{background:#222c40}
+#w.sz-s.settings-open .st{align-content:start;scrollbar-width:thin}
+#w.sz-s.settings-open .st .ur{flex-wrap:nowrap}
+#w.sz-s.settings-open .st .ur .sg{flex:0 0 80px}
 html.tauri #mb,html.phone #mb{display:none!important}
 html.tauri,html.tauri body{background:transparent;padding:0;overflow:hidden}
 html.tauri body{justify-content:flex-start;gap:0}
 html.tauri body #w{width:400px;box-shadow:none;transition:none}
 html.tauri body #w.sz-s{width:320px}
 html.tauri body #pw{width:540px;box-shadow:none;overflow:visible}
-.native-close{position:fixed;z-index:25;top:7px;right:12px;width:22px;height:22px;border-radius:50%;background:#0005;color:white;font-size:16px;opacity:0}
-body:hover .native-close,.native-close:focus-visible{opacity:1}
-html.native-pill .native-close{left:12px;right:auto}
+.native-close{position:absolute;right:6px;top:50%;transform:translateY(calc(-50% - 10px));display:grid;place-items:center;width:28px;height:28px;border-radius:50%;visibility:hidden;opacity:0;pointer-events:none}
+.native-close::before{content:'';width:12px;height:12px;border-radius:50%;background:#ff5f57}
+html.window-focused .native-close{visibility:visible;transition:opacity .14s}
+html.window-focused :is(#w,#pw):hover .native-close,html.window-focused .native-close:focus-visible{opacity:1;pointer-events:auto}
+.native-close:active::before{background:#e54844}
+.native-close:focus-visible{outline:2px solid #ff7770;outline-offset:-4px}
+html.tauri #w .top .pl{max-width:calc(100% - 80px);min-width:0}
+html.tauri #w .top .pl svg{flex:none}
+html.tauri #w .top .pl .lt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.tauri body #pw{padding-top:44px}
+html.tauri #pw .pg{right:53px;top:13px}
+#pw .native-close{right:18px;top:12px;transform:none}
 
 /* ---- Phones (set by the class script in <head>): fluid, full-screen card ---- */
 html.phone{height:100dvh;padding:0;background-color:var(--mobile-sky-top,#222e3b)}
@@ -173,6 +189,10 @@ html.phone #w .pn,html.phone #w.sz-l .pn{flex:1 1 0!important;height:auto!import
 html.phone #w .nv{margin-top:0}
 html.phone #pw{width:100%;min-height:100dvh;border-radius:0;box-shadow:none}
 html.phone #w,html.phone #pw{--phone-pad:18px;padding:max(var(--phone-pad),env(safe-area-inset-top)) max(var(--phone-pad),env(safe-area-inset-right)) max(var(--phone-pad),env(safe-area-inset-bottom)) max(var(--phone-pad),env(safe-area-inset-left))}
+/* iPhone Home Screen apps can blur below the status-bar safe area. */
+html.ios-home-screen{--home-screen-header-inset:calc(env(safe-area-inset-top,0px) + 36px)}
+html.ios-home-screen #w,html.ios-home-screen #pw{padding-top:calc(var(--phone-pad) + var(--home-screen-header-inset))}
+html.ios-home-screen #w #hero{top:calc(21px + var(--home-screen-header-inset))}
 html.phone .st{align-content:start}
 html.phone #pn>.gl{justify-content:space-between!important}
 @media (min-height:760px){html.phone .vb{height:46px}html.phone .dk{padding-top:12px}html.phone .hs2{margin:4px 0}}
@@ -221,17 +241,23 @@ html.xs .pl2{padding:6px 7px;font-size:10.5px}
   const root = document.documentElement;
   const desktop = !!window.__TAURI__;
   root.classList.toggle('tauri', desktop);
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = matchMedia('(display-mode: standalone)');
   const handset = matchMedia('(max-width:600px) and (pointer:coarse), (max-height:520px) and (max-width:950px) and (pointer:coarse)');
   function layout() {
     const preview = new URLSearchParams(location.search).has('phone') && innerWidth <= 600;
     const phone = !desktop && (handset.matches || preview || window.Capacitor?.isNativePlatform?.());
     root.classList.toggle('phone', !!phone);
-    root.classList.toggle('mobile-web', !!phone && !window.Capacitor?.isNativePlatform?.());
+    const mobileWeb = !!phone && !window.Capacitor?.isNativePlatform?.();
+    root.classList.toggle('mobile-web', mobileWeb);
+    root.classList.toggle('ios-home-screen', mobileWeb && ios && (navigator.standalone === true || standalone.matches));
     root.classList.toggle('xs', !!phone && innerWidth <= 360);
   }
   layout();
   addEventListener('resize', layout);
   handset.addEventListener('change',layout);
+  standalone.addEventListener('change',layout);
 })();
 </script>
 </head><body>
@@ -315,7 +341,7 @@ $('#pn').innerHTML=ph(d);
 const settings=$('#pn .st');
 if(settings&&settingsScroll)settings.scrollTop=settingsScroll;
 $('#tabs').innerHTML=[0,1,4,2,3].map(i=>`<button data-v2=${i} class="${S.v==i?'on':''}"><svg viewBox="0 0 24 24">${I[i]}</svg></button>`).join('');
-$('#tod').value=S.tod;$('#tv').textContent=f12(S.tod);$('#mb').style.display=S.mb?'block':'none';$('#mb').textContent=`☁ ${d.n} ${T(d.t)}°`;w$.className='sz-'+S.sz+(S.v==2||S.v==3?' pv':'')+' ph'+(S.lock?'':' mv')+(P.s<.1?' nvd':'');setFx(d);detR(d);rdR(d);pillR(d);phR(d);const tg=S.skin=='pill'?$('#pw'):$('#w');if(PAL.parentNode!==tg)tg.appendChild(PAL)}
+$('#tod').value=S.tod;$('#tv').textContent=f12(S.tod);$('#mb').style.display=S.mb?'block':'none';$('#mb').textContent=`☁ ${d.n} ${T(d.t)}°`;w$.className='sz-'+S.sz+(S.v==2||S.v==3?' pv':'')+(S.v==3?' settings-open':'')+' ph'+(S.lock?'':' mv')+(P.s<.1?' nvd':'');setFx(d);detR(d);rdR(d);pillR(d);phR(d);const tg=S.skin=='pill'?$('#pw'):$('#w');if(PAL.parentNode!==tg)tg.appendChild(PAL)}
 const go=n=>{S.ci=(S.ci+n+S.add.length)%S.add.length;R()};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-k],[data-v2],[data-c],[data-dy],[data-rl],[data-rp],[data-pg]');
 if(t){if(t.dataset.pg!=null)S.pst=S.pst?0:1;else if(t.dataset.rl!=null)S.rl=t.dataset.rl;else if(t.dataset.rp!=null)S.rp=S.rp?0:1;else if(t.dataset.dy!=null){S.dy=+t.dataset.dy;S.v=1}else if(t.dataset.v2!=null)S.v=+t.dataset.v2;else if(t.dataset.c!=null)S.ci=+t.dataset.c;else S[t.dataset.k]=isNaN(t.dataset.v)?t.dataset.v:+t.dataset.v;R()}});
@@ -1209,7 +1235,8 @@ const mac=TAURI&&/Macintosh/.test(navigator.userAgent);
 let lastSize='',lastWidget='';
 function syncDesktopSize(){
   const pill=S.skin==='pill',widget=document.getElementById(pill?'pw':'w');
-  de.classList.toggle('native-pill',pill);
+  const header=pill?widget:widget.querySelector('.top');
+  if(close.parentNode!==header)header.append(close);
   const popover=pill?widget.querySelector('.ppv'):null;
   const width=widget.offsetWidth,height=Math.max(widget.offsetHeight,popover?popover.offsetTop+popover.offsetHeight+8:0);
   const key=width+'x'+height;
@@ -1217,12 +1244,16 @@ function syncDesktopSize(){
   lastSize=key;
   desktopWindow.setSize(new window.__TAURI__.dpi.LogicalSize(width,height)).catch(()=>{if(lastSize===key)lastSize=''});
 }
-if(desktopWindow){
-  const close=document.createElement('button');
-  close.type='button';close.className='native-close';close.textContent='×';
+const close=desktopWindow?document.createElement('button'):null;
+if(close){
+  close.type='button';close.className='native-close';
   close.setAttribute('aria-label','Close Skycard window');
+  close.title='Close Skycard';
   close.onclick=()=>desktopWindow.close();
-  document.body.append(close);
+  const syncWindowFocus=()=>de.classList.toggle('window-focused',document.hasFocus());
+  addEventListener('focus',syncWindowFocus);
+  addEventListener('blur',()=>de.classList.remove('window-focused'));
+  syncWindowFocus();
   addEventListener('keydown',event=>{
     if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='w'){
       event.preventDefault();desktopWindow.close();
