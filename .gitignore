@@ -1,0 +1,9 @@
+node_modules/
+android/
+src-tauri/target/
+src-tauri/gen/schemas/
+.env
+.env.*
+*.jks
+*.keystore
+local.properties

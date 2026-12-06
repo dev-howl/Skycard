@@ -1,0 +1,15 @@
+{
+  "identifier": "main",
+  "description": "Skycard desktop window and launch-at-login setting",
+  "windows": [
+    "main"
+  ],
+  "platforms": [
+    "macOS",
+    "windows"
+  ],
+  "permissions": [
+    "core:default",
+    "autostart:default"
+  ]
+}
