@@ -19,7 +19,7 @@ fn set_tray(app: AppHandle, title: String, visible: bool) -> Result<(), String> 
 fn set_widget_city(payload: String) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     {
-        if payload.len() > 2048 {
+        if payload.len() > 160_000 {
             return Err("Widget city exceeds the size limit".into());
         }
         let home = std::env::var_os("HOME").ok_or("Home directory is unavailable")?;

@@ -1211,12 +1211,25 @@ if(desktopWindow){
 }
 function shareWidget(invoke,city){
   if(!mac||!Number.isFinite(city.lat)||!Number.isFinite(city.lon))return;
-  const payload=JSON.stringify({city:city.n,lat:city.lat,lon:city.lon,unit:S.u});
-  if(payload===lastWidget)return;
-  lastWidget=payload;
-  invoke('set_widget_city',{payload}).catch(()=>{if(lastWidget===payload)lastWidget=''});
+  const day=sun(city).day, key=JSON.stringify([city.n,city.lat,city.lon,S.u,day]);
+  if(key===lastWidget)return;
+  lastWidget=key;
+  const art=cityArtwork(city), image=new Image();
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="180" viewBox="-40 100 480 192" style="--city-detail:${art.detail}">${art.skyline}</svg>`;
+  function publish(skyline){
+    if(lastWidget!==key)return;
+    const payload=JSON.stringify({city:city.n,lat:city.lat,lon:city.lon,unit:S.u,skyline});
+    invoke('set_widget_city',{payload}).catch(()=>{if(lastWidget===key)lastWidget=''});
+  }
+  image.onload=()=>{
+    const canvas=document.createElement('canvas');
+    canvas.width=512;canvas.height=180;
+    canvas.getContext('2d').drawImage(image,0,0);
+    publish(canvas.toDataURL('image/png').split(',')[1]);
+  };
+  image.onerror=()=>publish(null);
+  image.src='data:image/svg+xml,'+encodeURIComponent(svg);
 }
-
 
 /* tidy the UI for the platform it runs on */
 function tidy(){

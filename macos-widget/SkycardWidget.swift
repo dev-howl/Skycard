@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import WidgetKit
 
@@ -8,6 +9,7 @@ struct City: Decodable {
     let lat: Double
     let lon: Double
     let unit: String
+    let skyline: String?
 
     static var selected: City? {
         guard let data = try? Data(contentsOf: URL.documentsDirectory.appending(path: "city.json")) else { return nil }
@@ -69,7 +71,7 @@ struct WeatherEntry: TimelineEntry {
 
     static let placeholder = WeatherEntry(
         date: .now,
-        city: City(city: "Skycard", lat: 0, lon: 0, unit: "C"),
+        city: City(city: "Skycard", lat: 0, lon: 0, unit: "C", skyline: nil),
         forecast: Forecast(
             timezone: "GMT", current: .init(temperature_2m: 18, weather_code: 2, is_day: 1),
             hourly: .init(time: [], temperature_2m: [], weather_code: []),
@@ -142,13 +144,29 @@ struct WeatherView: View {
         }
         .foregroundStyle(.white)
         .containerBackground(for: .widget) {
+            ZStack(alignment: .bottom) {
+                skyGradient
+                if family == .systemMedium,
+                   let skyline = entry.city?.skyline,
+                   let data = Data(base64Encoded: skyline),
+                   let image = NSImage(data: data) {
+                    Image(nsImage: image)
+                        .resizable()
+                        .scaledToFit()
+                        .opacity(0.38)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+    }
+
+    private var skyGradient: some View {
             let day = entry.forecast?.current.is_day == 1
-            LinearGradient(
+            return LinearGradient(
                 colors: day ? [Color(red: 0.06, green: 0.36, blue: 0.68), Color(red: 0.14, green: 0.45, blue: 0.64)]
                     : [Color(red: 0.07, green: 0.13, blue: 0.21), Color(red: 0.13, green: 0.26, blue: 0.35)],
                 startPoint: .topLeading, endPoint: .bottomTrailing
             )
-        }
     }
 
     private func hourly(_ city: City, _ forecast: Forecast) -> some View {

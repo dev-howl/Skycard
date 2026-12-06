@@ -16,8 +16,10 @@ Install Node.js 24 or newer and the [Tauri platform prerequisites](https://v2.ta
 
 | Platform | Build command |
 | --- | --- |
-| macOS Universal (Intel and Apple Silicon) | `rustup target add aarch64-apple-darwin x86_64-apple-darwin`, then `npm run desktop:build -- --target universal-apple-darwin --bundles dmg` |
+| macOS Universal (Intel and Apple Silicon) | `rustup target add aarch64-apple-darwin x86_64-apple-darwin`, then `npm run desktop:build -- --target universal-apple-darwin --bundles app && bash scripts/macos-widget.sh` |
 | Windows x64 | `npm run desktop:build -- --target x86_64-pc-windows-msvc --bundles nsis` |
+
+On macOS 14 or later, launch Skycard, then open **Edit Widgets** and add **Skycard Weather**. Small shows current conditions and the daily range. Medium adds an hourly forecast and city skyline. WidgetKit schedules refreshes independently of the main app.
 
 Run **Build desktop installers** in GitHub Actions to produce both installer artifacts. Release signing and macOS notarization require your platform credentials.
 
