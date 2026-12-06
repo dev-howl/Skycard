@@ -4,7 +4,11 @@
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZGVmcz48Y2xpcFBhdGggaWQ9ImsiPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMjIiLz48L2NsaXBQYXRoPjwvZGVmcz48ZyBjbGlwLXBhdGg9InVybCgjaykiPjxyZWN0IHg9Ii0xMDAiIHk9Ii0xMDAiIHdpZHRoPSIzMDAiIGhlaWdodD0iMTQ2IiBmaWxsPSIjMmY2ZmI1Ii8+PHJlY3QgeD0iLTEwMCIgeT0iNDYiIHdpZHRoPSIzMDAiIGhlaWdodD0iMjQiIGZpbGw9IiM1YjliZDUiLz48cmVjdCB4PSItMTAwIiB5PSI3MCIgd2lkdGg9IjMwMCIgaGVpZ2h0PSIxMzAiIGZpbGw9IiNmNGMyN2EiLz48cGF0aCBkPSJNMTIgODBRNTAgOCA4OCA3NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtZGFzaGFycmF5PSIwLjEgNy4yIi8+PGNpcmNsZSBjeD0iMzUiIGN5PSI0OSIgcj0iMTAuNSIgZmlsbD0iI2ZkZDM0ZCIvPjxwYXRoIGQ9Ik0wIDEwMFY3OEgxMFY4NkgyMFY3MEgyNlY2MkgzMlY3MEgzOFY4Nkg1MlY4MEg2MlY5MEg3MlY3NEg4NFY4Nkg5M1Y3N0gxMDBWMTAwWiIgZmlsbD0iIzFjM2E2NCIvPjwvZz48L3N2Zz4=" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="icons/web/apple-touch-icon.png">
 <link rel="manifest" href="skycard.webmanifest">
-<meta name="theme-color" content="#202d3e">
+<meta name="theme-color" content="#222e3b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Skycard">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500&display=swap">
 <style>
 :root{--bg:#d9dde3;--fg:#1d1f24;--mut:#5b6068;--pn:#fff;--ln:#0002;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -134,7 +138,7 @@ html:not(.tauri) #w .st>[data-setting=desktop],html.phone #w .st>[data-setting=p
 .rinfo{display:flex;align-items:center;gap:8px;padding:0 8px;font-size:12px;flex:none}.rinfo b{font-weight:500;font-size:14px}.rinfo svg{display:block}
 .rail{flex:none;background:#ffffffe6;border-radius:20px;padding:6px;display:flex;flex-direction:column;gap:5px;color:#1b1c21;box-shadow:0 4px 14px #0002}.rail svg{filter:drop-shadow(0 0 1px #0007)}.rrow{display:flex;gap:3px}.rrow button{flex:1;min-width:0;padding:5px 0;border-radius:12px;font-size:11px;opacity:.75;display:flex;flex-direction:column;align-items:center;gap:1px;white-space:nowrap;min-height:26px}.rrow .on{background:#2ea8f0;color:#fff;opacity:1;font-weight:500}.rrow button span{font-size:10px}
 </style>
-<meta name="author" content="howl.dev"><meta name="theme-color" content="#2f6fb5"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Skycard"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="author" content="howl.dev">
 
 <style>/* Skycard shell: phones, PWA and native wrappers. Loaded after the widget's own CSS. */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
@@ -150,7 +154,13 @@ body:hover .native-close,.native-close:focus-visible{opacity:1}
 html.native-pill .native-close{left:12px;right:auto}
 
 /* ---- Phones (set by the class script in <head>): fluid, full-screen card ---- */
-html.phone{height:100dvh}
+html.phone{height:100dvh;padding:0;background:linear-gradient(var(--mobile-sky-top,#222e3b),var(--mobile-sky-bottom,#22272e))}
+html.phone body{background:none}
+.fullscreen-help{max-width:min(340px,calc(100% - 36px));margin:auto;padding:20px;border:1px solid #72859c;border-radius:20px;background:#222e3b;color:white}
+.fullscreen-help::backdrop{background:#0008}
+.fullscreen-help p{margin:10px 0 16px}
+.fullscreen-help button{padding:7px 14px;border-radius:12px;background:#39719a}
+
 html.phone body{height:100%;padding:0;gap:0;justify-content:flex-start;overflow-x:hidden;overflow-y:auto}
 html.phone #w,html.phone #w.sz-s,html.phone #w.sz-m,html.phone #w.sz-l{width:100%!important;max-width:none;height:auto!important;min-height:max(520px,100dvh);flex:1 1 auto!important;border-radius:0;box-shadow:none}
 html.phone #w .pn,html.phone #w.sz-l .pn{flex:1 1 0!important;height:auto!important;min-height:150px}
@@ -214,6 +224,7 @@ html.xs .pl2{padding:6px 7px;font-size:10.5px}
   }
   layout();
   addEventListener('resize', layout);
+  handset.addEventListener('change',layout);
 })();
 </script>
 </head><body>
@@ -271,7 +282,13 @@ if(S.v<2||S.v==4||S.v==5)return homeCard(d);if(0)return `<div class=gl><h4>Air Q
 <div class=gl><h4>Cloud Cover<svg width=22 height=22 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.6 stroke-linejoin=round><path d="M7 19h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 12.5 3.3 3.3 0 0 0 7 19z"/></svg></h4><div class=row><div><b>${d.cl}%</b><p>${cl}</p></div><div class=tr><i style="width:${Math.max(8,d.cl)}%"></i></div></div></div>`;
 if(S.v==1){const a=Math.min(...d.hr),b=Math.max(...d.hr),h=Math.floor(S.tod);return `<div class=gl><div class=hr>${d.hr.map((v,i)=>`<div><span>${T(v)}°</span><u style="height:${14+(v-a)/((b-a)||1)*34}px"></u><s>${(((h+i)%24)%12||12)+((h+i)%24<12?'a':'p')}</s></div>`).join('')}</div></div>`}
 if(S.v==2)return `<div class=gl><div class=ls>${S.add.filter(i=>i!==autoCity).map(i=>{const c=C[i];return `<div data-c=${S.add.indexOf(i)} class="${i==S.add[S.ci]?'on':''}">${htmlText(c.n)}<span>${htmlText(c.k)} · ${T(c.t)}°</span></div>`}).join('')}</div></div>`;
-return `<div class=gl><div class=st><div>Temp${seg('u',[['C','°C'],['F','°F']])}</div><div>Wind${seg('w',[['kmh','km/h'],['mph','mph'],['ms','m/s']])}</div><div data-setting=desktop>Launch at login${seg('login',[[0,'Off'],[1,'On']])}</div><div data-setting=desktop>Menu bar mini${seg('mb',[[0,'Off'],[1,'On']])}</div><div data-setting=position>Size${seg('sz',[['s','Small'],['m','Medium'],['l','Large']])}</div><div>Skin${seg('skin',[['sky','Sky'],['pill','Pill']])}</div><div ${S.skin=='pill'?'':'class=dis inert'}>Pill look${seg('look',[['auto','Auto'],['light','Light'],['dark','Dark']])}</div><div data-setting=position>Lock position${seg('lock',[[0,'Off'],[1,'On']])}</div><div>Postcard<div class=sg><button data-pc=1>${PCL}</button></div></div><div class=ur><span class=updt>${weatherStatus(d)}</span><div class=sg><button data-rf=1>Refresh</button></div></div><div class=sig>howl.dev</div></div></div>`};
+return `<div class=gl><div class=st><div>Temp${seg('u',[['C','°C'],['F','°F']])}</div><div>Wind${seg('w',[['kmh','km/h'],['mph','mph'],['ms','m/s']])}</div><div data-setting=desktop>Launch at login${seg('login',[[0,'Off'],[1,'On']])}</div><div data-setting=desktop>Menu bar mini${seg('mb',[[0,'Off'],[1,'On']])}</div><div data-setting=position>Size${seg('sz',[['s','Small'],['m','Medium'],['l','Large']])}</div><div>Skin${seg('skin',[['sky','Sky'],['pill','Pill']])}</div><div ${S.skin=='pill'?'':'class=dis inert'}>Pill look${seg('look',[['auto','Auto'],['light','Light'],['dark','Dark']])}</div><div data-setting=position>Lock position${seg('lock',[[0,'Off'],[1,'On']])}</div><div>Postcard<div class=sg><button data-pc=1>${PCL}</button></div></div>${mobileDisplaySetting()}<div class=ur><span class=updt>${weatherStatus(d)}</span><div class=sg><button data-rf=1>Refresh</button></div></div><div class=sig>howl.dev</div></div></div>`};
+function mobileDisplaySetting(){
+  if(!document.documentElement.classList.contains('phone')||window.Capacitor?.isNativePlatform?.()||
+    navigator.standalone||matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches)return '';
+  const label=document.fullscreenEnabled?'Enter fullscreen':'Home screen setup';
+  return `<div>Display<div class=sg><button data-fullscreen>${label}</button></div></div>`;
+}
 function skyPalette(P){
   const s=P.s,warmth=P.day?Math.max(0,1-s*2.2):0,hue=Math.round(205-180*warmth);
   return {
@@ -1177,6 +1194,11 @@ if(key!==HK){HK=key;hero.innerHTML=heroHTML(k,n);hero.dataset.k=k;hero.dataset.n
 R();
 })();
 </script>
+<dialog id="fullscreen-help" class="fullscreen-help" aria-labelledby="fullscreen-title">
+  <strong id="fullscreen-title">Open Skycard as an app</strong>
+  <p>On iPhone, open Skycard in Safari. Tap Share, then Add to Home Screen. Turn on Open as Web App if shown, then launch Skycard from its new icon.</p>
+  <form method="dialog"><button>Done</button></form>
+</dialog>
 <script>/* Skycard shell: platform hooks. Runs after the widget scripts and wraps R(). */
 (()=>{
 'use strict';
@@ -1234,6 +1256,13 @@ function shareWidget(invoke,city){
 /* tidy the UI for the platform it runs on */
 function tidy(){
   const w=document.getElementById('w');
+  if(phone()&&!CAP){
+    const palette=skyPalette(sun(cd()));
+    de.style.setProperty('--mobile-sky-top',palette.top);
+    de.style.setProperty('--mobile-sky-bottom',palette.bottom);
+    const theme=document.querySelector('meta[name="theme-color"]');
+    if(theme.content!==palette.top)theme.content=palette.top;
+  }
   if(phone()&&w){w.className=w.className.replace(/\bsz-[sm]\b/,'sz-l').replace(/\bmv\b/,'').trim();S.lock=1}
 
 }
@@ -1254,6 +1283,16 @@ const Rs=R;R=function(){Rs();tidy();native()};
 
 /* rotate / resize: rebuild layout-dependent parts (radar canvas sizes) */
 let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{rKey='';R()},150)});
+
+const fullscreenHelp=document.getElementById('fullscreen-help');
+document.addEventListener('click',async event=>{
+  if(!event.target.closest('[data-fullscreen]'))return;
+  if(document.fullscreenEnabled){
+    try { await de.requestFullscreen(); return; } catch {}
+  }
+  fullscreenHelp.showModal();
+});
+document.addEventListener('fullscreenchange',()=>R());
 
 /* offline support for the web app (not inside the native wrappers) */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!TAURI&&!CAP){
