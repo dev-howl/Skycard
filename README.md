@@ -43,7 +43,7 @@
 | macOS | [Universal DMG](https://github.com/dev-howl/Skycard/releases/download/v0.1.2/Skycard-0.1.2-macOS-universal.dmg) | Intel and Apple silicon. The widget requires macOS 14 or later. |
 | Windows | [Windows installer](https://github.com/dev-howl/Skycard/releases/download/v0.1.2/Skycard-0.1.2-Windows-x64.exe) | 64-bit NSIS installer. |
 | Android | [Android test APK](https://github.com/dev-howl/Skycard/releases/download/v0.1.2/Skycard-0.1.2-Android.apk) | Debug build for sideloading. |
-| Web | [Open Skycard](https://dev-howl.github.io/Skycard/) · [Download web ZIP](https://github.com/dev-howl/Skycard/releases/download/v0.1.2/Skycard-0.1.2-web.zip) | Runs in desktop and mobile browsers. Serve the ZIP contents over HTTP to host it yourself. |
+| Web | [Open Skycard](https://dev-howl.github.io/Skycard/) | Runs in desktop and mobile browsers. |
 
 The macOS DMG is ad-hoc signed and has no Apple notarization. File hashes are available in the release. [SHA-256 checksums](https://github.com/dev-howl/Skycard/releases/download/v0.1.2/SHA256SUMS.txt)
 
@@ -117,7 +117,7 @@ The sync step generates or refreshes the Android project, applies the launcher i
 
 ## Releases
 
-Skycard publishes one GitHub release per version with the universal macOS DMG, Windows installer, Android APK, web ZIP, signed desktop updater bundles, `latest.json`, and SHA-256 checksums. The [release workflow](.github/workflows/release.yml) builds every platform, deploys the web app, and publishes all downloadable files together when a version tag is pushed. It does not create separate platform releases.
+Skycard publishes one GitHub release per version with the universal macOS DMG, Windows installer, Android APK, signed desktop updater bundles, `latest.json`, and SHA-256 checksums. The [release workflow](.github/workflows/release.yml) builds macOS, Windows and Android, and publishes all downloadable files together when a version tag is pushed. It does not create separate platform releases.
 
 Desktop auto-updates use Tauri’s signed updater and the GitHub Releases `latest.json` endpoint. Configure the repository secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` before pushing a release tag. Keep the private key outside the repository; the public key is embedded in the app.
 
