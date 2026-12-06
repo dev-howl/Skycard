@@ -201,6 +201,14 @@ html.phone #pn>.gl{justify-content:space-between!important}
 html.phone.xs #w{--phone-pad:14px}
 html.xs #w>#sh,html.xs #w>#rd{top:70px;bottom:80px;left:10px;right:10px}
 html.xs .nv{height:54px}
+/* Reserve the installed app's bottom safe area and navigation below its sheets. */
+html.ios-home-screen #w{--home-screen-nav-height:64px}
+html.ios-home-screen.xs #w{--home-screen-nav-height:54px}
+html.ios-home-screen #w>.nv{height:var(--home-screen-nav-height)}
+html.ios-home-screen #w>#sh,html.ios-home-screen #w>#rd{
+  top:calc(72px + var(--home-screen-header-inset));
+  bottom:calc(max(var(--phone-pad),env(safe-area-inset-bottom,0px)) + var(--home-screen-nav-height) + 12px);
+}
 html.xs .nv .p button{width:38px;height:38px}
 html.xs .nv .a{width:54px;font-size:26px}
 html.xs .tp .n{font-size:72px;line-height:60px}
