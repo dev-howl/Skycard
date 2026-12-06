@@ -5,8 +5,6 @@ on:
       - 'v*'
 permissions:
   contents: write
-  pages: write
-  id-token: write
 concurrency:
   group: skycard-release
   cancel-in-progress: false
@@ -61,23 +59,21 @@ jobs:
       - run: npm run check
       - name: Build Windows installer
         run: npm run desktop:build -- --target x86_64-pc-windows-msvc --bundles nsis
-      - name: Name release asset
-        shell: pwsh
-        run: Get-ChildItem src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe | Select-Object -First 1 | ForEach-Object { Copy-Item $_.FullName Skycard-0.1.2-Windows-x64.exe }
-      - name: Name signed updater bundle
+      - name: Name release assets
         shell: pwsh
         run: |
-          $archive = Get-ChildItem src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.zip | Select-Object -First 1
-          if (!$archive) { throw 'Tauri did not create the signed NSIS updater archive' }
-          Copy-Item $archive.FullName Skycard-0.1.2-Windows-x64.nsis.zip
-          Copy-Item "$($archive.FullName).sig" Skycard-0.1.2-Windows-x64.nsis.zip.sig
+          $exe = Get-ChildItem src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe | Select-Object -First 1
+          if (!$exe) { throw 'Tauri did not create the NSIS installer' }
+          $sig = "$($exe.FullName).sig"
+          if (!(Test-Path $sig)) { throw 'Tauri did not create the signed updater signature (.exe.sig)' }
+          Copy-Item $exe.FullName Skycard-0.1.2-Windows-x64.exe
+          Copy-Item $sig Skycard-0.1.2-Windows-x64.exe.sig
       - uses: actions/upload-artifact@v4
         with:
           name: skycard-windows
           path: |
             Skycard-0.1.2-Windows-x64.exe
-            Skycard-0.1.2-Windows-x64.nsis.zip
-            Skycard-0.1.2-Windows-x64.nsis.zip.sig
+            Skycard-0.1.2-Windows-x64.exe.sig
           if-no-files-found: error
 
   android:
@@ -110,36 +106,9 @@ jobs:
           path: Skycard-0.1.2-Android.apk
           if-no-files-found: error
 
-  web:
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run check
-      - name: Package web app
-        run: cd web && zip -r ../Skycard-0.1.2-web.zip .
-      - uses: actions/upload-artifact@v4
-        with:
-          name: skycard-web
-          path: Skycard-0.1.2-web.zip
-          if-no-files-found: error
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: web
-      - uses: actions/deploy-pages@v4
-        id: deployment
-
   release:
     runs-on: ubuntu-latest
-    needs: [macos, windows, android, web]
+    needs: [macos, windows, android]
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -160,7 +129,7 @@ jobs:
           root = 'https://github.com/dev-howl/Skycard/releases/download/' + tag + '/'
           assets = Path('release-assets')
           mac = 'Skycard-' + version + '-macOS-universal.app.tar.gz'
-          windows = 'Skycard-' + version + '-Windows-x64.nsis.zip'
+          windows = 'Skycard-' + version + '-Windows-x64.exe'
           manifest = {
             'version': version,
             'notes': 'https://github.com/dev-howl/Skycard/releases/tag/' + tag,
