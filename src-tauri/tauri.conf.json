@@ -12,10 +12,13 @@
       {
         "label": "main",
         "title": "Skycard",
-        "width": 480,
-        "height": 765,
-        "minWidth": 340,
-        "minHeight": 500
+        "width": 400,
+        "height": 676,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "resizable": false,
+        "maximizable": false
       }
     ],
     "security": {

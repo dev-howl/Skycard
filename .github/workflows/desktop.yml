@@ -28,7 +28,14 @@ jobs:
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - run: npm ci
       - run: npm run check
-      - name: Build installer
+      - name: Build macOS app
+        if: runner.os == 'macOS'
+        run: npm run desktop:build -- --target universal-apple-darwin --bundles app
+      - name: Embed WidgetKit extension and create disk image
+        if: runner.os == 'macOS'
+        run: bash scripts/macos-widget.sh
+      - name: Build Windows installer
+        if: runner.os == 'Windows'
         run: npm run desktop:build -- --target ${{ matrix.target }} --bundles ${{ matrix.bundle }}
       - uses: actions/upload-artifact@v4
         with:
