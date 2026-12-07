@@ -483,7 +483,7 @@ const r=(q?C.map((c,i)=>[c,i]):S.add.map(i=>[C[i],i])).filter(([c,i])=>{
   return c.show||((!c.g||S.add.includes(i))&&terms.every(term=>label.includes(term)));
 });hl=Math.min(hl,Math.max(0,r.length-1));
 $('#ls').innerHTML=(q?'':'<div class=loc1 data-loc=1><svg width=14 height=14 viewBox="0 0 24 24" fill=currentColor><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Use my location</div>')+r.map(([c,i],j)=>`<div class="it ${j==hl?'hl':''}" data-p=${i}><div class=ci><b>${htmlText(c.n)}</b><small>${htmlText(c.k)}</small></div>${S.add.includes(i)?`<div class=ct>${ic(kd(c,S.tod).k,(()=>{const h=chour(c);return h<c.sr||h>c.ss})(),20)}${T(c.t)}°</div>`:'<div class=ca>+ Add</div>'}</div>`).join('')};
-const pick=i=>{if(!S.add.includes(i))S.add.push(i);S.add=S.add.filter(id=>!C[id].locationPlaceholder);S.ci=S.add.indexOf(i);$('#pal').classList.remove('on');R();ensure(C[i])};
+const pick=i=>{const chosen=C[i],key=placeText(chosen.n),existing=S.add.find(id=>{const c=C[id];return c&&!c.locationPlaceholder&&placeText(c.n)===key});if(existing!=null){S.ci=S.add.indexOf(existing);$('#pal').classList.remove('on');toast(`${chosen.n} is already added`);R();ensure(C[existing]);return}if(!S.add.includes(i))S.add.push(i);S.add=S.add.filter(id=>!C[id].locationPlaceholder);S.ci=S.add.indexOf(i);$('#pal').classList.remove('on');R();ensure(C[i])};
 const op=()=>{
   PAL.classList.add('on');$('#q').value='';hl=0;L();
   if(!document.documentElement.classList.contains('mobile-web'))$('#q').focus({preventScroll:true});
