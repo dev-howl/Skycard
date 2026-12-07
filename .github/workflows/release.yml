@@ -29,16 +29,17 @@ jobs:
         run: npm run desktop:build -- --target universal-apple-darwin --bundles app
       - name: Embed WidgetKit and create DMG
         run: bash scripts/macos-widget.sh
-      - name: Name signed updater bundle
+      - name: Name release assets
         run: |
-          bundle=src-tauri/target/universal-apple-darwin/release/bundle/macos
-          cp "$bundle"/*.app.tar.gz "Skycard-0.1.2-macOS-universal.app.tar.gz"
-          cp "$bundle"/*.app.tar.gz.sig "Skycard-0.1.2-macOS-universal.app.tar.gz.sig"
+          bundle=src-tauri/target/universal-apple-darwin/release/bundle
+          cp "$bundle"/dmg/Skycard-0.1.2-macOS-universal.dmg .
+          cp "$bundle"/macos/*.app.tar.gz "Skycard-0.1.2-macOS-universal.app.tar.gz"
+          cp "$bundle"/macos/*.app.tar.gz.sig "Skycard-0.1.2-macOS-universal.app.tar.gz.sig"
       - uses: actions/upload-artifact@v4
         with:
           name: skycard-macos
           path: |
-            src-tauri/target/universal-apple-darwin/release/bundle/dmg/Skycard-0.1.2-macOS-universal.dmg
+            Skycard-0.1.2-macOS-universal.dmg
             Skycard-0.1.2-macOS-universal.app.tar.gz
             Skycard-0.1.2-macOS-universal.app.tar.gz.sig
           if-no-files-found: error
@@ -116,7 +117,7 @@ jobs:
           pattern: skycard-*
           merge-multiple: true
       - name: Generate SHA-256 checksums
-        run: cd release-assets && sha256sum * > SHA256SUMS.txt
+        run: cd release-assets && find . -maxdepth 1 -type f -printf '%f\n' | sort | xargs sha256sum > SHA256SUMS.txt
       - name: Create signed updater manifest
         env:
           RELEASE_TAG: ${{ github.ref_name }}
