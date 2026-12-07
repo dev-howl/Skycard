@@ -25,9 +25,9 @@
 | **Weather map** | Explore rain, wind, temperature, and cloud layers. |
 | **Local radio** | Browse stations near the selected city and play available streams. |
 | **Weather postcards** | Copy a shareable weather postcard with the city’s skyline. |
-| **Desktop widgets** | Use Skycard in a borderless desktop window or add the native Skycard Weather widget to macOS. |
+| **Desktop widgets** | Use Skycard in a borderless desktop window that reopens where you left it, or add the native Skycard Weather widget to macOS. |
+| **Tray** | Hover the tray or menu bar icon for the current weather. Right-click for Show, Refresh and Quit. Closing the window keeps Skycard running in the tray. |
 | **Mobile presentation** | Android and mobile web use the Sky theme and a portrait-only layout. Android silhouettes stay still instead of reacting to device tilt. |
-| **Windows tray** | Keep Skycard in the notification area with a compact weather icon. |
 | **Background updates** | Desktop builds check GitHub Releases, download and verify updates in the background, then ask only for the final restart. |
 
 ## Get started
@@ -43,7 +43,7 @@
 | macOS | [Universal DMG](https://github.com/dev-howl/Skycard/releases/download/v0.1.2/Skycard-0.1.2-macOS-universal.dmg) | Intel and Apple silicon. The widget requires macOS 14 or later. |
 | Windows | [Windows installer](https://github.com/dev-howl/Skycard/releases/download/v0.1.2/Skycard-0.1.2-Windows-x64.exe) | 64-bit NSIS installer. |
 | Android | [Android test APK](https://github.com/dev-howl/Skycard/releases/download/v0.1.2/Skycard-0.1.2-Android.apk) | Debug build for sideloading. |
-| Web | [Open Skycard](https://dev-howl.github.io/Skycard/) · [Download web ZIP](https://github.com/dev-howl/Skycard/releases/download/v0.1.2/Skycard-0.1.2-web.zip) | Runs in desktop and mobile browsers. Serve the ZIP contents over HTTP to host it yourself. |
+| Web | [Open Skycard](https://dev-howl.github.io/Skycard/) | Runs in desktop and mobile browsers. |
 
 The macOS DMG is ad-hoc signed and has no Apple notarization. File hashes are available in the release. [SHA-256 checksums](https://github.com/dev-howl/Skycard/releases/download/v0.1.2/SHA256SUMS.txt)
 
@@ -110,14 +110,14 @@ The sync step generates or refreshes the Android project, applies the launcher i
 | Component | Implementation |
 | --- | --- |
 | Shared interface | HTML, CSS, and JavaScript in `web/`. |
-| Desktop | Tauri and Rust provide the native window and tray, including the compact Windows notification-area icon. |
+| Desktop | Tauri and Rust provide the native window, tray with right-click menu, window-position memory, and updater. |
 | macOS widget | SwiftUI and WidgetKit provide the desktop and Notification Center widget. |
 | Android | Capacitor packages the shared web interface in a native Android app. |
 | Data | Open-Meteo supplies weather, air quality, and city search. Radio Browser supplies the station directory. |
 
 ## Releases
 
-Skycard publishes one GitHub release per version with the universal macOS DMG, Windows installer, Android APK, web ZIP, signed desktop updater bundles, `latest.json`, and SHA-256 checksums. The [release workflow](.github/workflows/release.yml) builds every platform, deploys the web app, and publishes all downloadable files together when a version tag is pushed. It does not create separate platform releases.
+Skycard publishes one GitHub release per version with the universal macOS DMG, Windows installer, Android APK, signed desktop updater bundles, `latest.json`, and SHA-256 checksums. The [release workflow](.github/workflows/release.yml) builds macOS, Windows and Android, and publishes all downloadable files together when a version tag is pushed. It does not create separate platform releases.
 
 Desktop auto-updates use Tauri’s signed updater and the GitHub Releases `latest.json` endpoint. Configure the repository secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` before pushing a release tag. Keep the private key outside the repository; the public key is embedded in the app.
 

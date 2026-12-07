@@ -2,11 +2,12 @@
 
 use tauri::{
     image::Image,
+    menu::{MenuBuilder, MenuItemBuilder},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    AppHandle, Manager,
+    AppHandle, Emitter, Manager, State, WindowEvent,
 };
-use tauri::State;
 use tauri_plugin_updater::{Update, UpdaterExt};
+use tauri_plugin_window_state::{AppHandleExt, StateFlags};
 
 #[derive(Default)]
 struct PendingUpdate(std::sync::Mutex<Option<(Update, Vec<u8>)>>);
@@ -41,13 +42,23 @@ fn install_prepared_update(app: AppHandle, pending: State<'_, PendingUpdate>) ->
     Ok(())
 }
 
+fn show_main(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.show();
+        let _ = window.unminimize();
+        let _ = window.set_focus();
+    }
+}
+
+/// `title` is the compact text next to the macOS menu bar icon; `tooltip` is the hover text on every platform.
 #[tauri::command]
-fn set_tray(app: AppHandle, title: String, visible: bool) -> Result<(), String> {
+fn set_tray(app: AppHandle, title: String, tooltip: String) -> Result<(), String> {
     let tray = app.tray_by_id("skycard").ok_or("Tray icon is unavailable")?;
     #[cfg(target_os = "macos")]
     tray.set_title(Some(title.as_str())).map_err(|error| error.to_string())?;
-    tray.set_tooltip(Some(title.as_str())).map_err(|error| error.to_string())?;
-    tray.set_visible(visible).map_err(|error| error.to_string())
+    #[cfg(not(target_os = "macos"))]
+    let _ = title;
+    tray.set_tooltip(Some(tooltip.as_str())).map_err(|error| error.to_string())
 }
 
 #[tauri::command]
@@ -80,7 +91,31 @@ fn main() {
         .manage(PendingUpdate::default())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_autostart::Builder::new().build())
+        // Remember only where the window was closed; its size always follows the card.
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_state_flags(StateFlags::POSITION)
+                .build(),
+        )
+        // Closing the window keeps Skycard running in the tray; "Quit Skycard" in the tray menu exits.
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                api.prevent_close();
+                let _ = window.app_handle().save_window_state(StateFlags::POSITION);
+                let _ = window.hide();
+            }
+        })
         .setup(|app| {
+            let show = MenuItemBuilder::with_id("show", "Show Skycard").build(app)?;
+            let refresh = MenuItemBuilder::with_id("refresh", "Refresh weather").build(app)?;
+            let quit = MenuItemBuilder::with_id("quit", "Quit Skycard").build(app)?;
+            let menu = MenuBuilder::new(app)
+                .item(&show)
+                .item(&refresh)
+                .separator()
+                .item(&quit)
+                .build()?;
+
             #[cfg(target_os = "macos")]
             let icon = Image::from_bytes(include_bytes!("../icons/trayTemplate@2x.png"))?;
             #[cfg(not(target_os = "macos"))]
@@ -89,6 +124,19 @@ fn main() {
             let tray = TrayIconBuilder::with_id("skycard")
                 .icon(icon)
                 .tooltip("Skycard")
+                .menu(&menu)
+                .show_menu_on_left_click(false)
+                .on_menu_event(|app, event| match event.id.as_ref() {
+                    "show" => show_main(app),
+                    "refresh" => {
+                        let _ = app.emit("skycard-refresh", ());
+                    }
+                    "quit" => {
+                        let _ = app.save_window_state(StateFlags::POSITION);
+                        app.exit(0);
+                    }
+                    _ => {}
+                })
                 .on_tray_icon_event(|tray, event| {
                     if let TrayIconEvent::Click {
                         button: MouseButton::Left,
@@ -96,10 +144,7 @@ fn main() {
                         ..
                     } = event
                     {
-                        if let Some(window) = tray.app_handle().get_webview_window("main") {
-                            let _ = window.show();
-                            let _ = window.set_focus();
-                        }
+                        show_main(tray.app_handle());
                     }
                 });
 
