@@ -67,7 +67,7 @@ fn set_tray(app: AppHandle, title: String, tooltip: String, rgba: Vec<u8>) -> Re
         window.set_icon(Image::new_owned(rgba.clone(), SIDE, SIDE))
             .map_err(|error| error.to_string())?;
     }
-    tray.set_icon(Some(Image::new_owned(rgba, SIDE, SIDE)))
+    tray.set_icon_templated(Some(Image::new_owned(rgba, SIDE, SIDE)))
         .map_err(|error| error.to_string())?;
     #[cfg(target_os = "macos")]
     tray.set_title(Some(title.as_str())).map_err(|error| error.to_string())?;
