@@ -1,4 +1,4 @@
-const cacheName = 'skycard-shell-v7';
+const cacheName = 'skycard-shell-v8';
 const scope = new URL('./', self.registration.scope);
 const index = new URL('index.html', scope);
 const assets = [index.href, new URL('skycard.webmanifest', scope).href,
