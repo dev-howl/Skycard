@@ -206,7 +206,7 @@ html.tauri body #pw{width:540px;box-shadow:none;overflow:visible}
 .native-close::before{content:'';width:12px;height:12px;border-radius:50%;background:#9aa0aa;transition:background .12s}
 .native-close:hover::before{background:#ff5f57}
 html.window-focused .native-close{visibility:visible;transition:opacity .14s}
-html.pill-settings-transition .native-close{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+html.tauri.pill-settings-transition #pw .ppv{visibility:hidden}
 html.window-focused :is(#w,#pw):hover .native-close,html.window-focused .native-close:focus-visible{opacity:1;pointer-events:auto}
 .native-close:active::before{background:#e54844}
 .native-close:focus-visible{outline:2px solid #ff7770;outline-offset:-4px}
@@ -393,14 +393,14 @@ const condTR={'Clear':'Açık','Sunny':'Güneşli','Mostly Sunny':'Çoğunlukla 
 const condText=d=>{const text=S.now!==0?d.c:CN[kd(d,S.tod).k];return S.lang==='tr'?(condTR[text]||text):text};
 const tpf=(d,h)=>d.H?Math.round(d.H.t[HX(d,h)]):tpf0(d,h);
 const DAY=(d,n)=>{const wd=i=>new Date(Date.now()+i*864e5).toLocaleDateString(dateLocale(),{weekday:'short'});
-if(!d.D)return[...Array(n)].map((_,i)=>{const r=Math.abs(Math.sin((i+3)*91.7+d.n.length*17.3)*9999)%1,h=Math.round(d.t+3+(i?(r-.5)*7:0));return{n:i?wd(i):'Today',q:i?kd0(d,i*5+2):kd(d,S.tod),hi:h,lo:h-Math.round(7+r*3)}});
+if(!d.D)return[...Array(n)].map((_,i)=>{const r=Math.abs(Math.sin((i+3)*91.7+d.n.length*17.3)*9999)%1,h=Math.round(d.t+3+(i?(r-.5)*7:0));return{n:i?wd(i):tr('Today','Bugün'),q:i?kd0(d,i*5+2):kd(d,S.tod),hi:h,lo:h-Math.round(7+r*3)}});
 const D=d.D,s=d.sh||0;return[...Array(n)].map((_,i)=>{const j=Math.min(i+s,6);return{n:i?new Date(D.date[j]+'T12:00:00').toLocaleDateString(dateLocale(),{weekday:'short'}):tr('Today','Bugün'),q:i?{k:c2k(D.code[j]),p:Math.round((D.pp[j]||0)/5)*5}:kd(d,S.tod),hi:Math.round(D.hi[j]),lo:Math.round(D.lo[j])}})};
-const ptr=(d,i)=>{const a=d.H.pr,x=Math.max(0,Math.min(a.length-1,i?(i+(d.sh||0))*24+12:HX(d,S.tod))),z=a[x]-a[Math.max(0,x-3)];return z>.7?'Rising':z<-.7?'Falling':'Steady'};
+const ptr=(d,i)=>{const a=d.H.pr,x=Math.max(0,Math.min(a.length-1,i?(i+(d.sh||0))*24+12:HX(d,S.tod))),z=a[x]-a[Math.max(0,x-3)];return z>.7?tr('Rising','Yükseliyor'):z<-.7?tr('Falling','Düşüyor'):tr('Steady','Sabit')};
 const tzo=c=>{if(c.off!=null)return c.off/3600;try{const v=new Intl.DateTimeFormat('en-US',{timeZone:c.tz,timeZoneName:'shortOffset'}).formatToParts(new Date()).find(x=>x.type=='timeZoneName').value,m=/GMT([+-]\d+)?(?::(\d+))?/.exec(v);return m&&m[1]?+m[1]+Math.sign(+m[1])*(m[2]||0)/60:0}catch(e){return 0}};
 </script>
 <script>
 const $=s=>document.querySelector(s);const PAL=document.querySelector('#pal');
-const APP_VERSION='0.1.10';
+const APP_VERSION='0.1.11';
 const desktopUpdates=!!window.__TAURI__?.core&&/Windows|Macintosh/i.test(navigator.userAgent);
 let updateCheck=null,readyUpdate=null,manualUpdateCheck=false;
 const updateSettings=()=>`<div class="update-settings"><small>${tr('Version','Sürüm')} ${APP_VERSION}</small>${desktopUpdates?`<div class="sg"><button type="button" data-check-update ${updateCheck?'disabled':''}>${updateCheck?tr('Checking for updates…','Güncellemeler denetleniyor…'):readyUpdate?tr('Restart to update','Güncellemek için yeniden başlat'):tr('Check for updates','Güncellemeleri denetle')}</button></div>`:''}</div>`;
@@ -432,6 +432,7 @@ const f12=h=>{
 const sun=d=>{const f=(S.tod-d.sr)/(d.ss-d.sr),day=f>0&&f<1;return{f:Math.min(1,Math.max(0,f)),day,s:day?Math.sin(Math.PI*f):0}};
 const I={0:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',1:'<path d="M7 19h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 12.5 3.3 3.3 0 0 0 7 19z"/><path d="M9 6l-1-2M5 8L3 7"/>',2:'<circle cx=12 cy=12 r=9 /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',3:'<circle cx=12 cy=12 r=3 /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2 2M16.7 16.7l2 2M18.7 5.3l-2 2M7.3 16.7l-2 2"/>'};
 const tr=(en,tk)=>S.lang==='tr'?tk:en;
+const locationName=d=>d.approximate?tr(`${d.n} (approx.)`,`${d.n} (yaklaşık)`):d.n==='My location'?tr(d.n,'Konumum'):d.n;
 const dateLocale=()=>S.lang==='tr'?'tr-TR':'en-US';
 const settingTR={'Language':'Dil','Start city':'Başlangıç konumu','Current':'Konumum','Last viewed':'Son şehir','Clock':'Saat','System':'Sistem','Effects':'Efektler','On':'Açık','Off':'Kapalı','Radar zoom':'Radar ölçeği','Close-up':'Yakın','Regional':'Bölgesel','Small':'Küçük','Medium':'Orta','Large':'Büyük','Light':'Açık','Dark':'Koyu','Auto':'Otomatik','Look':'Görünüm','1 hour':'1 saat','3 hours':'3 saat','6 hours':'6 saat','Precipitation':'Yağış','Wind':'Rüzgâr','Clouds':'Bulutlar','Temp':'Sıcaklık','Sunny':'Güneşli','Mostly Sunny':'Çoğunlukla güneşli','Mostly Clear':'Çoğunlukla açık','Partly Cloudy':'Parçalı bulutlu','Overcast':'Kapalı','Light Rain':'Hafif yağmur','Rain':'Yağmur','Snow':'Kar','Fog':'Sis','Clear':'Açık','No stations found':'İstasyon bulunamadı','Filter stations':'İstasyonları filtrele'};
 const seg=(k,o)=>`<div class=sg>${o.map(([v,l])=>`<button data-k=${k} data-v=${v} class="${S[k]==v?'on':''}">${tr(l,settingTR[l]||l)}</button>`).join('')}</div>`;
@@ -444,7 +445,7 @@ const extraSettings=()=>[
 ].map(([label,key,options])=>`<div class="extra-setting">${tr(label,settingTR[label]||label)}${seg(key,options)}</div>`).join('');
 const cityTimeline=()=>{
   const selected=cd(), hour=Math.floor(chour(selected)), steps=[3,6,9,12];
-  if(selected.locationPlaceholder)return `<div class="gl"><button data-atlas-search>Use my location or add a city</button></div>`;
+  if(selected.locationPlaceholder)return `<div class="gl"><button data-atlas-search>${tr('Use my location or add a city','Konumumu kullan veya şehir ekle')}</button></div>`;
   const labels=steps.map(step=>String((hour+step)%24).padStart(2,'0')+':00');
   const rows=S.add.map((id,index)=>{
     const city=C[id], start=shiftOf(city)*24+Math.floor(chour(city));
@@ -455,13 +456,13 @@ const cityTimeline=()=>{
     const dots=points.map(point=>point?`<circle cx="${point[0]}" cy="${point[1]}" r="1.4"/>`:'').join('');
     const canRemove=S.add.some(id=>id!==autoCity)&&id!==autoCity;
     return `<div class="timeline-grid timeline-city" data-c=${index} role="button" tabindex="0" aria-current="${city===selected}">
-      <span class="timeline-name">${htmlText(city.n)}</span><span class="timeline-now">${T(city.t)}°</span>
+      <span class="timeline-name">${htmlText(locationName(city))}</span><span class="timeline-now">${T(city.t)}°</span>
       <span class="timeline-chart"><span class="timeline-values">${values.map(value=>`<span>${Number.isFinite(value)?T(value)+'°':'–'}</span>`).join('')}</span>
       <svg viewBox="0 0 100 17" preserveAspectRatio="none" aria-hidden="true">${lines}${dots}</svg></span>${canRemove?`<span class="timeline-remove" data-rm=${index} role="button" tabindex="0" aria-label="Remove ${htmlText(city.n)}">−</span>`:''}
     </div>`;
   }).join('');
   return `<div class="gl timeline"><div class="timeline-grid timeline-head" title="Times shown in ${htmlText(selected.n)} local time">
-    <button data-atlas-search aria-label="Search cities">⌕</button><span class="timeline-now">Now</span>
+    <button data-atlas-search aria-label="Search cities">⌕</button><span class="timeline-now">${tr('Now','Şimdi')}</span>
     <span class="timeline-values">${labels.map(label=>`<span>${label}</span>`).join('')}</span></div>
     <div class="timeline-list">${rows}</div></div>`;
 };
@@ -489,9 +490,9 @@ $('#sky').style.setProperty('--co',.1+d.cl/100*.75);$('#ov').style.background=`r
 const sn=$('#sun');sn.style.background=s>.05?'radial-gradient(circle at 35% 35%,#ffe27a,#ffab1a)':'radial-gradient(circle at 35% 35%,#fff,#b9c3e6)';sn.style.boxShadow=`0 0 ${20+30*s}px ${8+14*s}px rgba(255,${s>.05?200:230},${s>.05?60:255},${.25+.4*s})`;sn.style.opacity=.35+.65*Math.max(s,.15);
 w$.style.setProperty('--gc',s<.1?'#1e2036a6':'#ffffffa6');w$.style.setProperty('--gt',s<.1?'#fff':'#1b1c21');
 const locButton=$('#loc');
-const fullLocation=[d.n,d.k].filter(Boolean).join(', ');
+const fullLocation=[locationName(d),d.k].filter(Boolean).join(', ');
 const nearbyArea=d.k?.split(',')[0].trim();
-const shortLocation=[d.n,nearbyArea].filter(Boolean).join(', ');
+const shortLocation=[locationName(d),nearbyArea].filter(Boolean).join(', ');
 locButton.title=fullLocation;
 locButton.setAttribute('aria-label',fullLocation);
 locButton.classList.toggle('loc-wide',shortLocation.length>22||shortLocation!==fullLocation);
@@ -514,7 +515,7 @@ $('#tod').value=S.tod;$('#tv').textContent=f12(S.tod);$('#mb').style.display=S.m
 const go=n=>{S.ci=(S.ci+n+S.add.length)%S.add.length;R()};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-k],[data-v2],[data-c],[data-dy],[data-rl],[data-rp],[data-pg]');
 if(t?.dataset.v2==='4'){RV.k='';rKey=''}
-if(t){if(t.dataset.pg!=null){S.pst=S.pst?0:1;if(S.skin==='pill'){document.documentElement.classList.add('pill-settings-transition');pillR(cd());document.dispatchEvent(new Event('pill-settings-toggle'));setTimeout(()=>document.documentElement.classList.remove('pill-settings-transition'),180);return}}else if(t.dataset.rl!=null)S.rl=t.dataset.rl;else if(t.dataset.rp!=null)S.rp=S.rp?0:1;else if(t.dataset.dy!=null){S.dy=+t.dataset.dy;S.v=1}else if(t.dataset.v2!=null)S.v=+t.dataset.v2;else if(t.dataset.c!=null)S.ci=+t.dataset.c;else S[t.dataset.k]=isNaN(t.dataset.v)?t.dataset.v:+t.dataset.v;R()}});
+if(t){if(t.dataset.pg!=null){S.pst=S.pst?0:1;if(S.skin==='pill'){if(S.pst)document.documentElement.classList.add('pill-settings-transition');pillR(cd());document.dispatchEvent(new Event('pill-settings-toggle'));return}}else if(t.dataset.rl!=null)S.rl=t.dataset.rl;else if(t.dataset.rp!=null)S.rp=S.rp?0:1;else if(t.dataset.dy!=null){S.dy=+t.dataset.dy;S.v=1}else if(t.dataset.v2!=null)S.v=+t.dataset.v2;else if(t.dataset.c!=null)S.ci=+t.dataset.c;else S[t.dataset.k]=isNaN(t.dataset.v)?t.dataset.v:+t.dataset.v;R()}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-atlas-search]'))op()});
 $('#tod').oninput=e=>{S.tod=+e.target.value;S.now=0;R()};
 const placeText=value=>String(value||'').toLowerCase().replace(/ı/g,'i').normalize('NFD').replace(/\p{M}/gu,'');
@@ -525,13 +526,14 @@ const r=(q?C.map((c,i)=>[c,i]):S.add.map(i=>[C[i],i])).filter(([c,i])=>{
   const label=placeText(c.n+' '+c.k);
   return c.show||((!c.g||S.add.includes(i))&&terms.every(term=>label.includes(term)));
 });hl=Math.min(hl,Math.max(0,r.length-1));
-$('#ls').innerHTML=(q?'':'<div class=loc1 data-loc=1><svg width=14 height=14 viewBox="0 0 24 24" fill=currentColor><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Use my location</div>')+r.map(([c,i],j)=>`<div class="it ${j==hl?'hl':''}" data-p=${i}><div class=ci><b>${htmlText(c.n)}</b><small>${htmlText(c.k)}</small></div>${S.add.includes(i)?`<div class=ct>${ic(kd(c,S.tod).k,(()=>{const h=chour(c);return h<c.sr||h>c.ss})(),20)}${T(c.t)}°</div>`:'<div class=ca>+ Add</div>'}</div>`).join('')};
+$('#ls').innerHTML=(q?'':'<div class=loc1 data-loc=1><svg width=14 height=14 viewBox="0 0 24 24" fill=currentColor><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>'+tr('Use my location','Konumumu kullan')+'</div>')+r.map(([c,i],j)=>`<div class="it ${j==hl?'hl':''}" data-p=${i}><div class=ci><b>${htmlText(c.n)}</b><small>${htmlText(c.k)}</small></div>${S.add.includes(i)?`<div class=ct>${ic(kd(c,S.tod).k,(()=>{const h=chour(c);return h<c.sr||h>c.ss})(),20)}${T(c.t)}°</div>`:'<div class=ca>+ '+tr('Add','Ekle')+'</div>'}</div>`).join('')};
 const closeCityPicker=()=>{
   $('#q').blur();
   $('#pal').classList.remove('on');
 };
 const pick=i=>{const chosen=C[i],key=placeText(chosen.n),existing=S.add.find(id=>{const c=C[id];return c&&!c.locationPlaceholder&&placeText(c.n)===key});closeCityPicker();if(existing!=null){S.ci=S.add.indexOf(existing);toast(`${chosen.n} is already added`);R();ensure(C[existing]);return}if(!S.add.includes(i))S.add.push(i);S.add=S.add.filter(id=>!C[id].locationPlaceholder);S.ci=S.add.indexOf(i);R();ensure(C[i])};
 const op=()=>{
+  $('#q').placeholder=tr('Search or add a city…','Şehir ara veya ekle…');
   PAL.classList.add('on');$('#q').value='';hl=0;L();
   if(!document.documentElement.classList.contains('mobile-web'))$('#q').focus({preventScroll:true});
 };
@@ -605,19 +607,19 @@ hs.forEach((o,i)=>{const x=n*44+22,y=(23-(o.t-lo)/((hi-lo)||1)*20).toFixed(1);pt
 const p2=v=>String(v%24).padStart(2,'0')+':00',hl=rain.length?`${tr(/snow/.test(rain[0].q.k)?'Snow':'Rain',/snow/.test(rain[0].q.k)?'Kar':'Yağmur')} ${tr('likely','bekleniyor')} ${p2(rain[0].h)}–${p2(rain[rain.length-1].h+1)}`:tr('Dry for the next 24 hours','Önümüzdeki 24 saat kuru');
 const D=DAY(d,7),mn=Math.min(...D.map(x=>x.lo)),mx=Math.max(...D.map(x=>x.hi)),sp=(mx-mn)||1,hu=v=>Math.max(0,Math.min(200,190-v*5));
 return `<div class=gl style="padding:10px 12px;gap:8px;justify-content:flex-start"><div class=hd style="display:flex;justify-content:space-between"><span>${hl}</span><span>${tr('Wind','Rüzgâr')} ${Wd(d.w)}</span></div><div class=pr><div class=pl2><span>AQI ${d.aqi==null?'—':d.aqi+' · '+tr(lb,lb==='Good'?'İyi':lb==='Moderate'?'Orta':lb)}</span><span class=bar2 style="background:linear-gradient(90deg,#22c55e,#facc15,#a855f7,#be123c)"><i style="left:${Math.min(94,d.aqi/2)}%"></i></span></div><div class=pl2><span>${tr('Clouds','Bulutlar')} ${d.cl}% · ${tr(cw,cw==='Clean'?'Açık':cw==='Partly'?'Parçalı':cw==='Cloudy'?'Bulutlu':'Kapalı')}</span><span class=bar2><u style="width:${Math.max(6,d.cl)}%"></u></span></div></div><div class=hs2><svg class=cv width="${n*44}" height="26" viewBox="0 0 ${n*44} 26"><polyline points="${pts.join(' ')}" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5" stroke-linejoin="round"/>${dots}</svg>${cols}</div><div class=dk>${D.map((x,i)=>`<div data-dy=${i} style="cursor:pointer"><i>${x.n}</i>${ic(x.q.k,0,20)}<b>${T(x.hi)}°</b><span class=vb><u style="bottom:${(x.lo-mn)/sp*100}%;height:${Math.max(10,(x.hi-x.lo)/sp*100)}%;background:linear-gradient(0deg,hsl(${hu(x.lo)} 80% 60%),hsl(${hu(x.hi)} 85% 55%))"></u></span><s>${T(x.lo)}°</s></div>`).join('')}</div><div class="android-home-details"><div><small>${tr('Feels like','Hissedilen')}</small><strong>${T(d.f)}°</strong></div><div><small>${tr('Sunrise','Gün doğumu')}</small><strong>${f24(d.sr)}</strong></div><div><small>${tr('Sunset','Gün batımı')}</small><strong>${f24(d.ss)}</strong></div></div></div>`}
-function detR(d){const sh=$('#sh'),oc=$('#sc'),y0=oc?oc.scrollTop:0,i=S.dy,r=Math.abs(Math.sin((i+3)*91.7+d.n.length*17.3)*9999)%1,dy_=DAY(d,7)[i],hi=dy_.hi,lo=dy_.lo,q=dy_.q,wet=/rain|storm|snow/.test(q.k),w=d.D?Math.round(i?d.D.wmax[Math.min(6,i+(d.sh||0))]:d.w):Math.round(d.w*(i?.75+r*.6:1)),dir=d.D?Math.round(i?d.D.wdir[Math.min(6,i+(d.sh||0))]:d.wd):Math.round((d.n.length*47+i*23)%360),P=sun(d),uv=d.H?Math.max(0,Math.round(i?d.D.uv[Math.min(6,i+(d.sh||0))]:hv(d,'uv',0))):!i&&!P.day?0:Math.max(0,Math.round(9*(1-d.cl/120)*(wet?.45:1))),hum=d.H?Math.round(hv(d,'hu',i)):Math.min(98,Math.round(45+d.cl*.45+(wet?12:0))),pr=d.H?Math.round(hv(d,'pr',i)):Math.round(1013-(d.cl-50)*.2-(wet?4:0)),vis=d.H?Math.round(hv(d,'vis',i)/100)/10:q.k=='fog'?1.5:wet?6:Math.round((10-d.cl/25)*10)/10,dl=d.ss-d.sr,f=i?.5:P.f,wd=Wd(w).split(' '),dn=x=>x?new Date(Date.now()+x*864e5).toLocaleDateString('en-US',{weekday:'short'}):'Today',
+function detR(d){const sh=$('#sh'),oc=$('#sc'),y0=oc?oc.scrollTop:0,i=S.dy,r=Math.abs(Math.sin((i+3)*91.7+d.n.length*17.3)*9999)%1,dy_=DAY(d,7)[i],hi=dy_.hi,lo=dy_.lo,q=dy_.q,wet=/rain|storm|snow/.test(q.k),w=d.D?Math.round(i?d.D.wmax[Math.min(6,i+(d.sh||0))]:d.w):Math.round(d.w*(i?.75+r*.6:1)),dir=d.D?Math.round(i?d.D.wdir[Math.min(6,i+(d.sh||0))]:d.wd):Math.round((d.n.length*47+i*23)%360),P=sun(d),uv=d.H?Math.max(0,Math.round(i?d.D.uv[Math.min(6,i+(d.sh||0))]:hv(d,'uv',0))):!i&&!P.day?0:Math.max(0,Math.round(9*(1-d.cl/120)*(wet?.45:1))),hum=d.H?Math.round(hv(d,'hu',i)):Math.min(98,Math.round(45+d.cl*.45+(wet?12:0))),pr=d.H?Math.round(hv(d,'pr',i)):Math.round(1013-(d.cl-50)*.2-(wet?4:0)),vis=d.H?Math.round(hv(d,'vis',i)/100)/10:q.k=='fog'?1.5:wet?6:Math.round((10-d.cl/25)*10)/10,dl=d.ss-d.sr,f=i?.5:P.f,wd=Wd(w).split(' '),dn=x=>x?new Date(Date.now()+x*864e5).toLocaleDateString(dateLocale(),{weekday:'short'}):tr('Today','Bugün'),
 nm={clear:'Clear',pcloud:'Partly cloudy',cloud:'Cloudy',rain:'Rain',storm:'Thunderstorms',snow:'Snow',fog:'Fog'},bars=[...Array(24)].map((_,j)=>d.H?(d.H.pp[Math.min(d.H.pp.length-1,i?(i+(d.sh||0))*24+(Math.floor(S.tod)+j)%24:HX(d,(Math.floor(S.tod)+j)%24))]||0):kd(d,(Math.floor(S.tod)+j+i*5)%24).p),h0=Math.floor(S.tod);sh.classList.toggle('on',S.v==1);
 const chips=`<div class=dc>${[...Array(7)].map((_,j)=>`<button data-dy=${j} class="${j==i?'on':''}">${dn(j)}</button>`).join('')}</div>`;
 const cmp=`<svg width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="33" fill="none" stroke="#8884"/><text x="36" y="11" font-size="8" text-anchor="middle" fill="currentColor" opacity=".6">N</text><g transform="rotate(${dir} 36 36)"><path d="M36 16l6 20H30z" fill="#2ea8f0"/><path d="M36 56l-6-20h12z" fill="#8886"/></g><circle cx="36" cy="36" r="3" fill="currentColor"/></svg>`;
 const gg=`<svg width="84" height="48" viewBox="0 0 84 48"><path d="M8 44A34 34 0 0 1 76 44" fill="none" stroke="#8883" stroke-width="6" stroke-linecap="round"/><path d="M8 44A34 34 0 0 1 76 44" fill="none" stroke="#facc15" stroke-width="6" stroke-linecap="round" stroke-dasharray="${uv/11*107} 107"/></svg>`;
 const sn=`<svg viewBox="0 0 200 70" style="width:100%;height:60px"><path d="M10 62A90 58 0 0 1 190 62" fill="none" stroke="#8886" stroke-dasharray="4 4"/><circle cx="${100+90*Math.cos(Math.PI*(1-f))}" cy="${62-58*Math.sin(Math.PI*(1-f))}" r="6" fill="#f5b82e"/></svg>`;
-sh.innerHTML=chips+`<div id=sc><div class=sm>${ic(q.k,0,40)}<div><b>${dn(i)} · ${i?nm[q.k]:condText(d)}</b><span>H ${T(hi)}° · L ${T(lo)}° · Rain ${q.p}%</span></div></div><div class=dg>
-<div class="tl2 w2"><h5>Wind</h5><div class=fx2>${cmp}<div><b>${wd[0]}</b> ${wd[1]}<p>Gusts ${Wd(d.D&&!i?d.gu:Math.round(w*1.5))} · from ${['N','NE','E','SE','S','SW','W','NW'][Math.round(dir/45)%8]}</p></div></div></div>
-<div class=tl2><h5>UV index</h5>${gg}<b>${uv}</b> <span>${uv<3?'Low':uv<6?'Moderate':uv<8?'High':'Very high'}</span></div>
-<div class=tl2><h5>Humidity</h5><b>${hum}%</b><p>Dew point ${T(d.t-(100-hum)/5)}°</p><h5 style="margin-top:10px">Feels like</h5><b>${T(d.f)}°</b></div>
-<div class=tl2><h5>Pressure</h5><b>${pr}</b> hPa<p>${d.H?ptr(d,i):wet?'Falling':'Steady'}</p></div><div class=tl2><h5>Visibility</h5><b>${vis}</b> km<p>${vis<3?'Poor':vis<8?'Moderate':'Clear'}</p></div>
-<div class="tl2 w2"><h5>Rain chance · next 24h</h5><div class=bc>${bars.map(p=>`<i style="height:${Math.max(4,p)}%"></i>`).join('')}</div><div class=bl>${[0,6,12,18].map(j=>`<span>${String((h0+j)%24).padStart(2,'0')}:00</span>`).join('')}</div></div>
-<div class="tl2 w2"><h5>Sun</h5>${sn}<div class=bl><span>↑ ${f24(d.sr)}</span><span>${Math.floor(dl)}h ${Math.round(dl%1*60)}m of daylight</span><span>↓ ${f24(d.ss)}</span></div></div></div></div>`;if(y0)$('#sc').scrollTop=y0}
+sh.innerHTML=chips+`<div id=sc><div class=sm>${ic(q.k,0,40)}<div><b>${dn(i)} · ${i?(S.lang==='tr'?(condTR[nm[q.k]]||condTR[CN[q.k]]):nm[q.k]):condText(d)}</b><span>H ${T(hi)}° · L ${T(lo)}° · ${tr('Rain','Yağış')} ${q.p}%</span></div></div><div class=dg>
+<div class="tl2 w2"><h5>${tr('Wind','Rüzgâr')}</h5><div class=fx2>${cmp}<div><b>${wd[0]}</b> ${wd[1]}<p>${tr('Gusts','Hamleler')} ${Wd(d.D&&!i?d.gu:Math.round(w*1.5))} · ${['N','NE','E','SE','S','SW','W','NW'][Math.round(dir/45)%8]}</p></div></div></div>
+<div class=tl2><h5>${tr('UV index','UV indeksi')}</h5>${gg}<b>${uv}</b> <span>${uv<3?tr('Low','Düşük'):uv<6?tr('Moderate','Orta'):uv<8?tr('High','Yüksek'):tr('Very high','Çok yüksek')}</span></div>
+<div class=tl2><h5>${tr('Humidity','Nem')}</h5><b>${hum}%</b><p>${tr('Dew point','Çiy noktası')} ${T(d.t-(100-hum)/5)}°</p><h5 style="margin-top:10px">${tr('Feels like','Hissedilen')}</h5><b>${T(d.f)}°</b></div>
+<div class=tl2><h5>${tr('Pressure','Basınç')}</h5><b>${pr}</b> hPa<p>${d.H?ptr(d,i):wet?'Falling':'Steady'}</p></div><div class=tl2><h5>${tr('Visibility','Görüş mesafesi')}</h5><b>${vis}</b> km<p>${vis<3?tr('Poor','Düşük'):vis<8?tr('Moderate','Orta'):tr('Clear','Açık')}</p></div>
+<div class="tl2 w2"><h5>${tr('Rain chance · next 24h','Yağış olasılığı · 24 saat')}</h5><div class=bc>${bars.map(p=>`<i style="height:${Math.max(4,p)}%"></i>`).join('')}</div><div class=bl>${[0,6,12,18].map(j=>`<span>${String((h0+j)%24).padStart(2,'0')}:00</span>`).join('')}</div></div>
+<div class="tl2 w2"><h5>${tr('Sun','Güneş')}</h5>${sn}<div class=bl><span>↑ ${f24(d.sr)}</span><span>${Math.floor(dl)}h ${Math.round(dl%1*60)}m${tr(' of daylight',' gün ışığı')}</span><span>↓ ${f24(d.ss)}</span></div></div></div></div>`;if(y0)$('#sc').scrollTop=y0}
 I[4]='<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6.5-6.5"/>';
 /* ===== Radar: ICON forecast grid (Open-Meteo) over CARTO map tiles. Data is loaded for the selected city only. ===== */
 let rtok=0,rKey='',RPLAY=0,RDIRTY=0;const RN=9,RKM=150,RV={h:0,menu:0,k:'',z:1,cx:0,cy:0,pr:null},RTILE=new Map();
@@ -660,10 +662,12 @@ function rTile(z,x,y,peek,L){
 }
 function rBase(){const cv=$('#rcb');if(!cv)return;const o=RV,d=o.d,r=Math.min(2,devicePixelRatio||1),x=cv.getContext('2d'),s=rS(),rad=Math.max(-85.05112878,Math.min(85.05112878,d.lat))*Math.PI/180,cl=Math.cos(rad);
 const z=Math.max(3,Math.min(11,Math.round(Math.log2(156543.03*cl*s/1000)))),n=2**z,k=s*156543.03*cl/n/1000,wx=(d.lon+180)/360*256*n+o.cx*s/k,wy=(1-Math.asinh(Math.tan(rad))/Math.PI)/2*256*n-o.cy*s/k;
-x.setTransform(r,0,0,r,0,0);x.fillStyle='#1b2330';x.fillRect(0,0,o.W,o.H);
+o.pinX=o.W/2+((d.lon+180)/360*256*n-wx)*k;
+o.pinY=o.H/2+((1-Math.asinh(Math.tan(rad))/Math.PI)/2*256*n-wy)*k;
+x.setTransform(cv.width/o.W,0,0,cv.height/o.H,0,0);x.fillStyle='#1b2330';x.fillRect(0,0,o.W,o.H);
 const x0=Math.floor((wx-o.W/2/k)/256),x1=Math.floor((wx+o.W/2/k)/256),y0=Math.max(0,Math.floor((wy-o.H/2/k)/256)),y1=Math.min(n-1,Math.floor((wy+o.H/2/k)/256));
 for(let L=0;L<2;L++)for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){const mx=((tx%n)+n)%n,dx=(tx*256-wx)*k+o.W/2,dy=(ty*256-wy)*k+o.H/2,sz=256*k+.6,im=rTile(z,mx,ty,0,L);
-if(im)x.drawImage(im,dx,dy,sz,sz);else for(let l=1;l<=4&&z-l>=0;l++){const q=rTile(z-l,mx>>l,ty>>l,L||l>1,L);if(q){const w=256>>l;x.drawImage(q,(mx-((mx>>l)<<l))*w,(ty-((ty>>l)<<l))*w,w,w,dx,dy,sz,sz);break}}}}
+if(im)x.drawImage(im,dx,dy,sz,sz);else for(let l=1;l<=4&&z-l>=0;l++){const q=rTile(z-l,mx>>l,ty>>l,L||l>1,L);if(q){const w=q.naturalWidth/2**l;x.drawImage(q,(mx-((mx>>l)<<l))*w,(ty-((ty>>l)<<l))*q.naturalHeight/2**l,w,q.naturalHeight/2**l,dx,dy,sz,sz);break}}}}
 function rField(){const o=RV,c=rCur(),ly=S.rl,w=72,h=Math.max(8,Math.round(w*o.H/o.W)),cv=o.lo||(o.lo=document.createElement('canvas'));cv.width=w;cv.height=h;const x=cv.getContext('2d'),im=x.createImageData(w,h),st=LY[ly].st;
 for(let j=0;j<h;j++)for(let i=0;i<w;i++){const[gx,gy]=rGrid((i+.5)/w*o.W,(j+.5)/h*o.H),v=rval(ly,c,gx,gy);let n=0,a;
 if(ly=='rain'){n=v/3;a=Math.min(1,v*4)*Math.min(.85,.3+v*.5)}else if(ly=='wind'){n=v/20;a=.5}else if(ly=='temp'){n=(v+15)/50;a=.55}else a=Math.min(.8,v/100*.85);
@@ -673,11 +677,11 @@ if(ly=='rain'){f.strokeStyle='rgba(255,255,255,.75)';f.lineWidth=.9;f.beginPath(
 if(ly!='clouds'){f.font='10px Poppins,sans-serif';f.textAlign='center';f.lineWidth=3;f.strokeStyle='rgba(10,16,26,.7)';f.fillStyle='#fff';
 for(let j=0;j<5;j++)for(let i=0;i<4;i++){const px=o.W*((i+.5)/4+(j%2?.06:-.06)),py=o.H*(j+.5)/5,[gx,gy]=rGrid(px,py),v=rval(ly,c,gx,gy);let t;
 if(ly=='rain'){if(v<.1)continue;t=v<10?v.toFixed(1):Math.round(v)+''}else if(ly=='wind')t=Math.round(wcv(v))+'';else t=rTemp(v)+'';f.strokeText(t,px,py);f.fillText(t,px,py)}f.textAlign='left'}}
-function rPlace(){const o=RV,s=rS(),P=(kx,ky)=>[o.W/2+(kx-o.cx)*s,o.H/2-(ky-o.cy)*s],pin=$('#rpin'),pl=$('#rpn');if(!pin)return;const[px,py]=P(0,0),vis=px>-10&&px<o.W+10&&py>-10&&py<o.H+10;
+function rPlace(){const o=RV,s=rS(),P=(kx,ky)=>[o.W/2+(kx-o.cx)*s,o.H/2-(ky-o.cy)*s],pin=$('#rpin'),pl=$('#rpn');if(!pin)return;const[px,py]=[o.pinX,o.pinY],vis=px>-10&&px<o.W+10&&py>-10&&py<o.H+10;
 pin.style.display=pl.style.display=vis?'block':'none';pin.style.left=pl.style.left=px+'px';pin.style.top=pl.style.top=py+'px';
 const pb=$('#rprb');if(!o.pr){pb.style.display='none';return}const[qx,qy]=P(o.pr.x,o.pr.y);pb.style.display=qx>0&&qx<o.W&&qy>0&&qy<o.H?'block':'none';pb.style.left=qx+'px';pb.style.top=qy+'px';
 const b=$('#rbub');b.style.left=Math.max(8-qx,Math.min(o.W-158-qx,-75))+'px';if(qy>150){b.style.bottom='14px';b.style.top='auto'}else{b.style.top='14px';b.style.bottom='auto'}}
-function rDraw(){if(RDIRTY)return;RDIRTY=1;requestAnimationFrame(()=>{RDIRTY=0;if(RV.tok!=rtok||!$('#rcb'))return;rPlace();rBase();rField()})}
+function rDraw(){if(RDIRTY)return;RDIRTY=1;requestAnimationFrame(()=>{RDIRTY=0;if(RV.tok!=rtok||!$('#rcb'))return;rBase();rPlace();rField()})}
 function rProbe(){const o=RV,b=$('#rbub');if(!b||!o.pr)return;const d=o.d,c=rCur(),[gx,gy]=rGrid(o.W/2+(o.pr.x-o.cx)*rS(),o.H/2-(o.pr.y-o.cy)*rS()),u=rs(c.u,gx,gy),v=rs(c.v,gx,gy),ws=rs(c[4],gx,gy),from=(Math.atan2(-u,v)*180/Math.PI+360)%360,sn=rs(c[1],gx,gy),
 la=d.lat+o.pr.y/111.2,lo=d.lon+o.pr.x/(111.2*Math.cos(d.lat*Math.PI/180));
 b.innerHTML=`<div class=rpt>${Math.abs(la).toFixed(2)}°${la<0?'S':'N'} ${Math.abs(lo).toFixed(2)}°${lo<0?'W':'E'}</div><div class=rpg><span>Rain</span><b>${rs(c[0],gx,gy).toFixed(1)} mm</b>${sn>.03?`<span>Snow</span><b>${sn.toFixed(1)} cm</b>`:''}<span>Temp</span><b>${rTemp(rs(c[2],gx,gy))}°${S.u}</b><span>Wind</span><b>${Math.round(wcv(ws))} ${wun()} <i style="display:inline-block;font-style:normal;transform:rotate(${Math.round(from+180)}deg)">↑</i></b><span>Clouds</span><b>${Math.round(rs(c[3],gx,gy))}%</b></div>`}
@@ -718,8 +722,8 @@ x.strokeStyle=`rgba(255,255,255,${p.a*m})`;x.beginPath();x.moveTo(p.x,p.y);x.lin
 function rUi(){const o=RV,d=o.d,g=d.RG,h=o.h,st=S.rs||1,L=LY[S.rl],hod=h%24,nt=x=>{x%=24;return x<d.sr||x>d.ss};
 const kind=hh=>{const c=g.g,p=c[0][40][hh],sn=c[1][40][hh],t=c[2][40][hh],cc=c[3][40][hh];return sn>.03||(p>=.1&&t<=.5)?'snow':p>=.1?'rain':cc>=75?'cloud':cc>=35?'pcloud':'clear'};
 const lab=i=>{const dt=new Date(g.t[Math.min(g.H-1,i*24)].slice(0,10)+'T12:00:00');return dt.toLocaleDateString(dateLocale(),{weekday:'short'})+' '+dt.toLocaleDateString(dateLocale(),{day:'2-digit'})};
-$('#rln').textContent=L.n;$('#rlm').textContent=({rain:'mm',wind:wun(),temp:'°'+S.u,clouds:'%'})[S.rl]+' · ICON';$('#rst').textContent=({1:'1 hour',3:'3 hours',6:'6 hours'})[st]+' ⌄';
-$('#rm1').innerHTML=Object.entries(LY).map(([k,v])=>`<button data-rx=ly data-v=${k} class="${k==S.rl?'on':''}">${v.n}</button>`).join('');
+$('#rln').textContent=tr(L.n,({rain:"Yağış",wind:"Rüzgâr",temp:"Sıcaklık",clouds:"Bulutlar"})[S.rl]);$('#rlm').textContent=({rain:'mm',wind:wun(),temp:'°'+S.u,clouds:'%'})[S.rl]+' · ICON';$('#rst').textContent=tr(st===1?'1 hour':st+' hours',st+' saat')+' ⌄';
+$('#rm1').innerHTML=Object.entries(LY).map(([k,v])=>`<button data-rx=ly data-v=${k} class="${k==S.rl?'on':''}">${tr(v.n,({rain:"Yağış",wind:"Rüzgâr",temp:"Sıcaklık",clouds:"Bulutlar"})[k])}</button>`).join('');
 $('#rm2').innerHTML=[[1,'1 hour'],[3,'3 hours'],[6,'6 hours']].map(([v,l])=>`<button data-rx=st data-v=${v} class="${v==st?'on':''}">${tr(l,settingTR[l]||l)}</button>`).join('');
 $('#rm1').classList.toggle('on',o.menu=='lyr');$('#rm2').classList.toggle('on',o.menu=='stp');
 const lg={rain:['0','3+ mm'],wind:['0',Math.round(wcv(20))+' '+wun()],temp:[T(-15)+'°',T(35)+'°'],clouds:['0%','100%']}[S.rl];$('#rl0').textContent=lg[0];$('#rl1').textContent=lg[1];$('#rlb').style.background=`linear-gradient(90deg,${L.st.map(c=>`rgb(${c})`).join()})`;
@@ -737,18 +741,18 @@ const RADAR_MAX_ZOOM=10;
 const radarStartZoom=()=>S.radarZoom==='regional'?1:RADAR_MAX_ZOOM;
 function rdR(d){const rd=$('#rd');rd.classList.toggle('on',S.v==4);if(S.v!=4){rtok++;rKey='';rStop();return}
 if(!LY[S.rl])S.rl='rain';if(!S.rs)S.rs=1;loadRadar(d);
-const key=[d.n,d.lat,d.lon,radarStartZoom(d),d.RG?d.RG.at:0,d.rbusy?1:0,d.rfail?1:0,S.sz,S.u,S.w].join();if(key==rKey)return;rKey=key;rStop();const my=++rtok;RV.tok=my;
+const key=[d.n,d.lat,d.lon,radarStartZoom(d),d.RG?d.RG.at:0,d.rbusy?1:0,d.rfail?1:0,S.sz,S.u,S.w,S.lang].join();if(key==rKey)return;rKey=key;rStop();const my=++rtok;RV.tok=my;
 if(!d.RG){rd.innerHTML=`<div class=rmap><div class=rmsg>${d.rbusy?'Loading forecast…':'Radar needs an internet connection'}${d.rbusy?'':'<button data-rx=retry>Retry</button>'}</div></div>`;return}
 const ck=[d.n,d.lat,d.lon,radarStartZoom(d)].join('|');if(RV.k!=ck){RV.k=ck;RV.h=rNow(d);RV.z=radarStartZoom(d);RV.cx=RV.cy=0;RV.pr=null}
 RV.h=Math.min(RV.h,d.RG.H-1);RV.d=d;RV.menu=0;RV.ch=null;
 rd.innerHTML=`<div class=rmap id=rmap><canvas id=rcb></canvas><canvas id=rcf></canvas><canvas id=rcp></canvas>
 <div class=rlg><span id=rl0></span><i id=rlb></i><span id=rl1></span></div><div class=rat>Tiles © Esri · ICON</div>
-<i class=rpin id=rpin></i><span class=rpn id=rpn>${htmlText(d.n)}</span>
+<i class=rpin id=rpin></i><span class=rpn id=rpn>${htmlText(locationName(d))}</span>
 <div class=rprb id=rprb><i class=rdot></i><div class=rbub id=rbub></div></div>
 <div class=rmenu id=rm1 style="left:8px;bottom:100px"></div><div class=rmenu id=rm2 style="left:8px;bottom:100px"></div>
 <button class=rlyr data-rx=lyr><i>≋</i><div><b id=rln></b><span id=rlm></span></div></button><button class=rstp data-rx=stp id=rst></button>
 <button class="rg rhome" data-rx=home style="display:none">◎</button><button class="rg rplay" data-rx=play>▶</button></div>
-<div class=rinfo><span id=rwi></span><b id=rwt></b><span>➤ ${htmlText(d.n)}</span><span id=rwd style="margin-left:auto;opacity:.7"></span></div>
+<div class=rinfo><span id=rwi></span><b id=rwt></b><span>➤ ${htmlText(locationName(d))}</span><span id=rwd style="margin-left:auto;opacity:.7"></span></div>
 <div class=rail><div class=rrow id=rdays></div><div class=rrow id=rhrs></div></div>`;
 const m=$('#rmap');RV.W=m.clientWidth;RV.H=m.clientHeight;RV.s0=Math.max(RV.W,RV.H)/(2*RKM);
 const r=Math.min(2,devicePixelRatio||1),cb=$('#rcb'),cf=$('#rcf');cb.width=RV.W*r;cb.height=RV.H*r;cf.width=RV.W;cf.height=RV.H;
@@ -768,9 +772,16 @@ const dk=S.look=='dark'||(S.look=='auto'&&matchMedia('(prefers-color-scheme:dark
 
 const D=DAY(d,6);
 const pillPanel=S.pst?`<div class=ppv><div class=st>${tr('Skin','Tema')}${seg('skin',[['sky','Sky'],['pill','Pill']])}${tr('Look','Görünüm')}${seg('look',[['auto','Auto'],['light','Light'],['dark','Dark']])}${tr('Temp','Sıcaklık')}${seg('u',[['C','°C'],['F','°F']])}${tr('Wind','Rüzgâr')}${seg('w',[['kmh','km/h'],['mph','mph'],['ms','m/s']])}${extraSettings()}<div class="extra-setting">${tr('Size','Boyut')}${seg('pillSize',[['s','Small'],['m','Medium'],['l','Large']])}</div><div class=ur><span class=updt>${weatherStatus(d)}</span><div class=sg><button data-rf="1">${tr('Refresh','Yenile')}</button></div></div>${updateSettings()}</div></div>`:'';
-pw.innerHTML=`<button class=pg data-pg=1>⚙</button>${postcardButton()}${pillPanel}
+const markup=`<button class=pg data-pg=1>⚙</button>${postcardButton()}${pillPanel}
 <div class=pt>${ic(kd(d,S.tod).k,!sun(d).day,84)}<div class=pc><b>${htmlText(d.n)}</b><span>${condText(d).toUpperCase()}</span></div><div class=pr2><b>${T(d.t)}°</b><div><i>${T(D[0].hi)}° <small style="color:#ff8a65">▲</small></i><i>${T(D[0].lo)}° <small style="color:#3aa0e8">▼</small></i></div></div></div><hr class=dv>
 <div class=pd>${D.map(x=>`<div class=pp>${/rain|storm|snow/.test(x.q.k)?`<u style="height:${Math.max(28,x.q.p)}%"></u>`:''}<span>${x.n}</span>${ic(x.q.k,0,34)}<b>${T(x.hi)}°</b></div>`).join('')}</div>`;
+if(pw.__h!==markup){
+  const template=document.createElement('template');
+  template.innerHTML=markup;
+  for(const child of [...pw.children])if(!child.matches('.native-close,#pal'))child.remove();
+  pw.prepend(template.content);
+  pw.__h=markup;
+}
 sky.style.display='none';
 pw.style.display='block';
 }
@@ -1135,10 +1146,12 @@ const chour=d=>{try{const p=new Intl.DateTimeFormat('en-GB',{timeZone:d.tz,hour:
 const shiftOf=d=>{if(!d.day0||!d.tz)return 0;try{return Math.max(0,Math.round((Date.parse(new Intl.DateTimeFormat('en-CA',{timeZone:d.tz}).format(new Date()))-Date.parse(d.day0))/864e5))}catch(e){return 0}};
 const STUB=()=>({t:0,f:0,c:'Loading…',aqi:null,cl:40,w:0,sr:6.5,ss:18,hr:[0,0,0,0,0,0,0,0]});
 function mk(g){
-  const existing=C.findIndex(c=>placeText(c.n)===placeText(g.n)&&
+  const existing=C.findIndex(c=>Boolean(c.approximate)===Boolean(g.approximate)&&placeText(c.n)===placeText(g.n)&&
     Math.abs(c.lat-g.lat)<.0005&&Math.abs(c.lon-g.lon)<.0005);
-  if(existing>=0)return existing;
-  C.push({...STUB(),n:g.n,k:g.k||'',lat:g.lat,lon:g.lon,tz:g.tz,g:1});
+  if(existing>=0){
+    return existing;
+  }
+  C.push({...STUB(),n:g.n,k:g.k||'',lat:g.lat,lon:g.lon,tz:g.tz,approximate:g.approximate,g:1});
   return C.length-1;
 }
 const WEATHER_REFRESH_MS=5*60*1000;
@@ -1201,7 +1214,7 @@ async function ipLoc(shouldSelect){
     if(!response.ok)return;
     const j=await response.json();
     if(j.latitude==null||j.longitude==null)return;
-    addHome({n:j.city||j.region||'My location',k:j.country||'',lat:Number(j.latitude),lon:Number(j.longitude),tz:j.timezone},shouldSelect);
+    addHome({n:j.city||j.region||'Approximate location',approximate:true,k:j.country||'',lat:Number(j.latitude),lon:Number(j.longitude),tz:j.timezone},shouldSelect);
   }catch(e){}
 }
 function here(shouldSelect=()=>true){
@@ -1240,7 +1253,7 @@ let startAtDevice=true;
 function wxSave(){
   try{
     const snapshot=c=>{
-      const o={n:c.n,k:c.k,lat:c.lat,lon:c.lon,tz:c.tz};
+      const o={n:c.n,k:c.k,lat:c.lat,lon:c.lon,tz:c.tz,approximate:c.approximate};
       if(c.H)o.snap=Object.fromEntries(SNAP.map(key=>[key,c[key]]));
       return o;
     };
@@ -1332,9 +1345,9 @@ if(d.locationPlaceholder){
   $('#tp').textContent='Location needed';
   $('#vc').hidden=true;
   $('#mb').textContent='Skycard';
-  if(S.v===0)$('#pn').innerHTML='<div class="gl"><button data-atlas-search>Use my location or add a city</button></div>';
+  if(S.v===0)$('#pn').innerHTML=`<div class="gl"><button data-atlas-search>${tr('Use my location or add a city','Konumumu kullan veya şehir ekle')}</button></div>`;
 }else $('#vc').hidden=false;
-try{$('#dt').textContent=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:d.tz})}catch(e){}
+try{$('#dt').textContent=new Date().toLocaleDateString(dateLocale(),{month:'short',day:'numeric',year:'numeric',timeZone:d.tz})}catch(e){}
 if(d.H){const n=$('#tp .n');if(n&&n.firstChild)n.firstChild.nodeValue=S.now?T(d.t):T(tpf(d,S.tod))}
 if(keep){const h2=$('.hs2');if(h2)h2.scrollLeft=sl}if(keep||sm){const c2=$('#vc .ch');if(c2&&cl)c2.scrollLeft=cl}
 if(S.v==2&&S.add.some(i=>i!==autoCity))document.querySelectorAll('#pn .ls [data-c]').forEach(r=>r.querySelector('[data-rm]')||r.querySelector('span').insertAdjacentHTML('beforeend',` <em data-rm=${r.dataset.c} style="color:var(--mut)" title=Remove>✕</em>`));
@@ -1662,6 +1675,7 @@ async function fetchList(d,radius){
   }).slice(0,60);
 }
 function build(d){
+  rr.dataset.language=S.lang;
   rr.innerHTML=`<div class="rcard gl" role=dialog aria-label="${tr('Local radio','Yerel radyo')}"><div class=rh><div><b><svg viewBox="0 0 24 24">${ICO}</svg>${tr('Radio','Radyo')}</b><span>${tr('Stations near','Yakındaki istasyonlar') } ${esc(d.n)}</span></div><button class=rx data-rdx=1 aria-label="${tr('Close','Kapat')}">✕</button></div><div class=sg>${[25,100,300].map(v=>`<button data-rdr=${v} class="${L.rad==v?'on':''}">${v} km</button>`).join('')}</div><input id=rq placeholder="${tr('Filter stations','İstasyonları filtrele')}" autocomplete=off><div id=rlist></div><div id=rnow></div></div>`;
   $('#rq').value=L.q;
 
@@ -1669,12 +1683,12 @@ function build(d){
 const equalizer='<span class="eq" aria-hidden="true"><span class="radio-bar"></span><span class="radio-bar"></span><span class="radio-bar"></span><span class="radio-bar"></span></span>';
 const bars5=k=>{const n=k==null?3:k<=10?5:k<=40?4:k<=120?3:2;return `<svg width=18 height=14 viewBox='0 0 18 14'>${[0,1,2,3,4].map(i=>`<rect x='${i*4}' y='${11-i*2.5}' width='3' height='${i*2.5+2}' rx='1' fill='${i<n?'#2ea8f0':'#8888'}'/>`).join('')}</svg>`};
   function fillList(){const el=$('#rlist');if(!el)return;const d=cd();
-  if(L.busy){el.innerHTML=`<div class=rmsg2>Finding stations near ${esc(d.n)}…</div>`;return}
-  if(L.err){el.innerHTML=`<div class=rmsg2>Radio needs an internet connection<br><button data-rdre=1>Retry</button></div>`;return}
+  if(L.busy){el.innerHTML=`<div class=rmsg2>${tr(`Finding stations near ${esc(d.n)}…`,`${esc(d.n)} yakınında istasyon aranıyor…`)}</div>`;return}
+  if(L.err){el.innerHTML=`<div class=rmsg2>${tr('Radio needs an internet connection','Radyo için internet bağlantısı gerekiyor')}<br><button data-rdre=1>${tr('Retry','Tekrar dene')}</button></div>`;return}
   const q=L.q.trim().toLowerCase(),rows=L.list.map((s,i)=>[s,i]).filter(([s])=>!q||s.n.toLowerCase().includes(q));
   el.innerHTML=rows.length?rows.map(([s,i])=>{const on=L.cur&&L.cur.id==s.id,sub=[s.tg,s.km!=null?s.km+' km away':'',s.br?s.br+' kbps':''].filter(Boolean).join(' · ');
     return `<div class="rrw ${on?'on':''}" data-rdo=${i}><div><b>${esc(s.n)}</b><span>${esc(sub)||'&nbsp;'}</span></div>${on&&(L.pl||L.wait)?equalizer:bars5(s.km)}</div>`}).join('')
-    :`<div class=rmsg2>${L.list.length?'No match':`No stations found within ${L.rad} km.<br>Try a wider radius.`}</div>`}
+    :`<div class=rmsg2>${L.list.length?tr('No match','Eşleşme yok'):`${tr(`No stations found within ${L.rad} km. Try a wider radius.`,`${L.rad} km içinde istasyon bulunamadı. Arama alanını genişletin.`)}`}</div>`}
 function restoreStation(d){
   if(L.pl||L.wait)return;
   try{
@@ -1683,9 +1697,9 @@ function restoreStation(d){
   }catch(e){L.cur=null}
 }
 function fillNow(){const el=$('#rnow');if(!el)return;
-  el.innerHTML=L.cur?`<div class=rnp>${L.pl?equalizer:''}<div><b>${esc(L.cur.n)}</b><span>${L.wait?'Connecting…':L.pl?'● Live':'Paused'}</span></div><button data-rdt=1 aria-label="Play or pause">${L.pl||L.wait?'❚❚':'▶'}</button><input type=range id=rvol min=0 max=1 step=.05 value=${A.volume} aria-label=Volume></div>`:`<div class=rnh>Pick a station to listen live</div>`}
-let PK='';function pill(){const b=$('#rbtn');if(!b)return;const on=!!(L.cur&&(L.pl||L.wait)),k=on+'|'+(on?L.cur.n:'');if(k===PK)return;PK=k;
-  b.className=on?'lv':'';b.innerHTML=on?`${equalizer}<span class=rt>${esc(L.cur.n)}</span>`:`<svg viewBox="0 0 24 24">${ICO}</svg><span class=rt>Radio</span>`}
+  el.innerHTML=L.cur?`<div class=rnp>${L.pl?equalizer:''}<div><b>${esc(L.cur.n)}</b><span>${L.wait?tr('Connecting…','Bağlanıyor…'):L.pl?tr('● Live','● Canlı'):tr('Paused','Duraklatıldı')}</span></div><button data-rdt=1 aria-label="Play or pause">${L.pl||L.wait?'❚❚':'▶'}</button><input type=range id=rvol min=0 max=1 step=.05 value=${A.volume} aria-label=Volume></div>`:`<div class=rnh>${tr('Pick a station to listen live','Dinlemek için bir istasyon seçin')}</div>`}
+let PK='';function pill(){const b=$('#rbtn');if(!b)return;const on=!!(L.cur&&(L.pl||L.wait)),k=S.lang+'|'+on+'|'+(on?L.cur.n:'');if(k===PK)return;PK=k;
+  b.setAttribute('aria-label',tr('Local radio','Yerel radyo'));b.className=on?'lv':'';b.innerHTML=on?`${equalizer}<span class=rt>${esc(L.cur.n)}</span>`:`<svg viewBox="0 0 24 24">${ICO}</svg><span class=rt>${tr('Radio','Radyo')}</span>`}
 const upd=()=>{fillNow();fillList();pill()};
 function sv(){try{const o=JSON.parse(localStorage.getItem('wxRadio')||'{}');o[kc(cd())]={id:L.cur.id,n:L.cur.n,u:L.cur.u};localStorage.setItem('wxRadio',JSON.stringify(o))}catch(e){}}
 function media(s){if(!('mediaSession' in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:s.n,artist:cd().n+' · Skycard radio',artwork:[{src:'icons/web/icon-512.png',sizes:'512x512',type:'image/png'}]});navigator.mediaSession.setActionHandler('play',()=>go(L.cur));navigator.mediaSession.setActionHandler('pause',()=>A.pause())}catch(e){}}
@@ -1701,7 +1715,7 @@ async function load(force){const d=cd(),k=ck();L.key=k;L.q='';build(d);const m=M
   L.list=[];L.err=0;L.busy=1;restoreStation(d);upd();
   try{const list=await fetchList(d,L.rad);MEM[k]={at:Date.now(),list};if(L.key===k)L.list=list}catch(e){if(L.key===k)L.err=1}
   if(L.key!==k)return;L.busy=0;restoreStation(d);upd()}
-const open=()=>{L.open=1;rr.classList.add('on');if(L.key!==ck()||!$('#rq'))load()},close=()=>{L.open=0;rr.querySelector(':focus')?.blur();rr.classList.remove('on')};
+const open=()=>{L.open=1;rr.classList.add('on');if(L.key!==ck()||!$('#rq'))load();else if(rr.dataset.language!==S.lang){build(cd());fillList()}},close=()=>{L.open=0;rr.querySelector(':focus')?.blur();rr.classList.remove('on')};
 $('#rbtn').addEventListener('click',e=>{e.stopPropagation();open()});
 rr.addEventListener('click',e=>{if(e.target===rr){close();return}
   const t=e.target.closest('[data-rdo],[data-rdt],[data-rdr],[data-rdre],[data-rdx]');if(!t)return;
@@ -1712,7 +1726,7 @@ rr.addEventListener('input',e=>{if(e.target.id=='rvol')A.volume=+e.target.value;
 ['touchstart','touchend','wheel','pointerdown'].forEach(t=>rr.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
 rr.addEventListener('keydown',e=>e.stopPropagation());
 addEventListener('keydown',e=>{if(e.key=='Escape'&&L.open){close();e.stopImmediatePropagation()}},true);
-const Rr=R;R=function(){Rr();if(S.skin=='pill'){if(L.open)close();if(L.pl||L.wait)toggle()}pill();if(L.open&&L.key!==ck())load()};
+const Rr=R;R=function(){Rr();if(S.skin=='pill'){if(L.open)close();if(L.pl||L.wait)toggle()}pill();if(L.open&&L.key!==ck())load();else if(L.open&&rr.dataset.language!==S.lang){build(cd());fillList()}};
 {const W=$('#w');W.addEventListener('scroll',()=>{W.scrollTop=0})}
 pill();R();
 })();
@@ -1740,7 +1754,7 @@ html.weather-motion-on .cl{animation:drift var(--dr,60s) ease-in-out infinite al
 .st>.extra-setting{display:grid;grid-template-columns:minmax(65px,1fr) minmax(0,2fr);align-items:center;gap:6px}
 #w .st>.extra-setting>.sg,#pw .st>.extra-setting>.sg{width:auto;min-width:0}
 .st>.extra-setting .sg button{min-width:0;padding-inline:3px;white-space:normal;line-height:1.15}
-#pw .ppv .st{max-height:max(100px,calc(100dvh - 70px));overflow:auto;overscroll-behavior:contain}
+#pw .ppv .st{max-height:360px;overflow:auto;overscroll-behavior:contain}
 .it .ca{flex:0 0 auto;white-space:nowrap}
 .it>div:first-child{min-width:0;overflow-wrap:anywhere}
 html.tauri #pw[data-pill-size="m"]{width:450px;padding-inline:18px}
@@ -1817,6 +1831,7 @@ function syncDesktopSize(){
   clearTimeout(resizeTimer);
   resizeTimer=setTimeout(syncDesktopSizeNow,80);
 }
+function revealPillSettings(){de.classList.remove('pill-settings-transition')}
 function syncDesktopSizeNow(){
   const pill=S.skin==='pill',widget=document.getElementById(pill?'pw':'w');
   const header=pill?widget:widget.querySelector('.top');
@@ -1824,9 +1839,9 @@ function syncDesktopSizeNow(){
   const popover=pill?widget.querySelector('.ppv'):null;
   const width=widget.offsetWidth,height=Math.max(widget.offsetHeight,popover?popover.offsetTop+popover.offsetHeight+8:0);
   const key=width+'x'+height;
-  if(!width||!height||key===lastSize)return;
+  if(!width||!height||key===lastSize){desktopResize.finally(revealPillSettings);return}
   lastSize=key;
-  desktopResize=desktopResize.then(()=>applyDesktopSize(width,height)).catch(()=>{if(lastSize===key)lastSize=''});
+  desktopResize=desktopResize.then(()=>applyDesktopSize(width,height)).catch(()=>{if(lastSize===key)lastSize=''}).finally(revealPillSettings);
 }
 /* The first size at launch keeps the restored top-left position. Later size changes keep the TOP-RIGHT corner fixed. */
 let desktopResize=Promise.resolve(),firstDesktopSize=true;
