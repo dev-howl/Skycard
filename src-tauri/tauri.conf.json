@@ -30,6 +30,11 @@
   "bundle": {
     "active": true,
     "createUpdaterArtifacts": true,
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico"
+      }
+    },
     "targets": [
       "dmg",
       "nsis"

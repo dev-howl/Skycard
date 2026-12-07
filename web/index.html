@@ -335,6 +335,7 @@ html.xs .pl2{padding:6px 7px;font-size:10.5px}
     const mobileWeb = !!phone && !window.Capacitor?.isNativePlatform?.();
     root.classList.toggle('mobile-web', mobileWeb);
     root.classList.toggle('ios-home-screen', mobileWeb && ios && (navigator.standalone === true || standalone.matches));
+    root.classList.toggle('ios-install-guide', mobileWeb && ios && !root.classList.contains('ios-home-screen'));
     root.classList.toggle('xs', !!phone && innerWidth <= 360);
   }
   layout();
@@ -613,8 +614,8 @@ function rDraw(){if(RDIRTY)return;RDIRTY=1;requestAnimationFrame(()=>{RDIRTY=0;i
 function rProbe(){const o=RV,b=$('#rbub');if(!b||!o.pr)return;const d=o.d,c=rCur(),[gx,gy]=rGrid(o.W/2+(o.pr.x-o.cx)*rS(),o.H/2-(o.pr.y-o.cy)*rS()),u=rs(c.u,gx,gy),v=rs(c.v,gx,gy),ws=rs(c[4],gx,gy),from=(Math.atan2(-u,v)*180/Math.PI+360)%360,sn=rs(c[1],gx,gy),
 la=d.lat+o.pr.y/111.2,lo=d.lon+o.pr.x/(111.2*Math.cos(d.lat*Math.PI/180));
 b.innerHTML=`<div class=rpt>${Math.abs(la).toFixed(2)}°${la<0?'S':'N'} ${Math.abs(lo).toFixed(2)}°${lo<0?'W':'E'}</div><div class=rpg><span>Rain</span><b>${rs(c[0],gx,gy).toFixed(1)} mm</b>${sn>.03?`<span>Snow</span><b>${sn.toFixed(1)} cm</b>`:''}<span>Temp</span><b>${rTemp(rs(c[2],gx,gy))}°${S.u}</b><span>Wind</span><b>${Math.round(wcv(ws))} ${wun()} <i style="display:inline-block;font-style:normal;transform:rotate(${Math.round(from+180)}deg)">↑</i></b><span>Clouds</span><b>${Math.round(rs(c[3],gx,gy))}%</b></div>`}
-function rClamp(){const s=rS(),mx=Math.max(0,RKM-RV.W/2/s),my=Math.max(0,RKM-RV.H/2/s);RV.cx=Math.max(-mx,Math.min(mx,RV.cx));RV.cy=Math.max(-my,Math.min(my,RV.cy));const b=$('[data-rx=home]');if(b)b.style.display=RV.z>1.01||Math.abs(RV.cx)+Math.abs(RV.cy)>1?'grid':'none'}
-function rZoom(px,py,nz){nz=Math.max(1,Math.min(10,nz));const s=rS(),kx=RV.cx+(px-RV.W/2)/s,ky=RV.cy-(py-RV.H/2)/s;RV.z=nz;const s2=rS();RV.cx=kx-(px-RV.W/2)/s2;RV.cy=ky+(py-RV.H/2)/s2;rClamp();rDraw()}
+function rClamp(){const s=rS(),mx=Math.max(0,RKM-RV.W/2/s),my=Math.max(0,RKM-RV.H/2/s);RV.cx=Math.max(-mx,Math.min(mx,RV.cx));RV.cy=Math.max(-my,Math.min(my,RV.cy));const b=$('[data-rx=home]');if(b)b.style.display=Math.abs(RV.z-radarStartZoom(RV.d))>.01||Math.abs(RV.cx)+Math.abs(RV.cy)>1?'grid':'none'}
+function rZoom(px,py,nz){nz=Math.max(1,Math.min(RADAR_MAX_ZOOM,nz));const s=rS(),kx=RV.cx+(px-RV.W/2)/s,ky=RV.cy-(py-RV.H/2)/s;RV.z=nz;const s2=rS();RV.cx=kx-(px-RV.W/2)/s2;RV.cy=ky+(py-RV.H/2)/s2;rClamp();rDraw()}
 function rTap(px,py){const o=RV,s=rS(),kx=o.cx+(px-o.W/2)/s,ky=o.cy-(py-o.H/2)/s;if(Math.abs(kx)>RKM||Math.abs(ky)>RKM)return;
 if(o.pr&&Math.hypot((o.pr.x-kx)*s,(o.pr.y-ky)*s)<14)o.pr=null;else{o.pr={x:kx,y:ky};rProbe()}rPlace()}
 function rGest(m){const ps=new Map();let lastD=0,moved=0,t0=0;
@@ -647,23 +648,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rx]');if(!
 if(a=='retry'){loadRadar(cd(),true);rKey='';R();return}if(!RV.d||!RV.d.RG)return;
 if(a=='lyr'||a=='stp'){RV.menu=RV.menu==a?0:a}else if(a=='ly'){S.rl=v;RV.menu=0}else if(a=='st'){S.rs=+v;RV.menu=0}
 else if(a=='day')RV.h=Math.min(RV.d.RG.H-1,+v*24+RV.h%24);else if(a=='hr')RV.h=+v;
-else if(a=='home'){RV.z=1;RV.cx=RV.cy=0;rClamp()}
+else if(a=='home'){RV.z=radarStartZoom(RV.d);RV.cx=RV.cy=0;rClamp()}
 else if(a=='play'){if(RPLAY)rStop();else{b.textContent='❚❚';RPLAY=setInterval(()=>{const g=RV.d.RG;RV.h+=S.rs||1;if(RV.h>=g.H)RV.h=rNow(RV.d);rUi()},600)}return}
 rUi()});
-let radarGeoAt=0;
-function syncRadarLocation(d){
-  if(!navigator.geolocation||Date.now()-radarGeoAt<300000)return;
-  navigator.geolocation.getCurrentPosition(p=>{
-    if(!Number.isFinite(p.coords.latitude)||!Number.isFinite(p.coords.longitude))return;
-    radarGeoAt=Date.now();d.lat=p.coords.latitude;d.lon=p.coords.longitude;d.RG=null;d.rfail=0;rKey='';R();
-  },()=>{radarGeoAt=Date.now()},{enableHighAccuracy:true,timeout:8000,maximumAge:60000});
-}
+const RADAR_MAX_ZOOM=10;
+const radarStartZoom=d=>d.deviceLocation?RADAR_MAX_ZOOM:1;
 function rdR(d){const rd=$('#rd');rd.classList.toggle('on',S.v==4);if(S.v!=4){rtok++;rKey='';rStop();return}
-syncRadarLocation(d);
 if(!LY[S.rl])S.rl='rain';if(!S.rs)S.rs=1;loadRadar(d);
-const key=[d.n,d.RG?d.RG.at:0,d.rbusy?1:0,d.rfail?1:0,S.sz,S.u,S.w].join();if(key==rKey)return;rKey=key;rStop();const my=++rtok;RV.tok=my;
+const key=[d.n,d.lat,d.lon,radarStartZoom(d),d.RG?d.RG.at:0,d.rbusy?1:0,d.rfail?1:0,S.sz,S.u,S.w].join();if(key==rKey)return;rKey=key;rStop();const my=++rtok;RV.tok=my;
 if(!d.RG){rd.innerHTML=`<div class=rmap><div class=rmsg>${d.rbusy?'Loading forecast…':'Radar needs an internet connection'}${d.rbusy?'':'<button data-rx=retry>Retry</button>'}</div></div>`;return}
-const ck=d.n+'|'+d.RG.at;if(RV.k!=ck){RV.k=ck;RV.h=rNow(d);RV.z=1;RV.cx=RV.cy=0;RV.pr=null}RV.d=d;RV.menu=0;RV.ch=null;
+const ck=[d.n,d.lat,d.lon,radarStartZoom(d)].join('|');if(RV.k!=ck){RV.k=ck;RV.h=rNow(d);RV.z=radarStartZoom(d);RV.cx=RV.cy=0;RV.pr=null}
+RV.h=Math.min(RV.h,d.RG.H-1);RV.d=d;RV.menu=0;RV.ch=null;
 rd.innerHTML=`<div class=rmap id=rmap><canvas id=rcb></canvas><canvas id=rcf></canvas><canvas id=rcp></canvas>
 <div class=rlg><span id=rl0></span><i id=rlb></i><span id=rl1></span></div><div class=rat>Tiles © Esri · ICON</div>
 <i class=rpin id=rpin></i><span class=rpn id=rpn>${htmlText(d.n)}</span>
@@ -1092,6 +1087,8 @@ $('#q').oninput=()=>{C.forEach(c=>c.show=0);L();geoSearch()};
 function addHome(g,shouldSelect){
   if(!shouldSelect()||!Number.isFinite(g.lat)||!Number.isFinite(g.lon))return;
   const i=mk(g);
+  C.forEach(c=>{c.deviceLocation=false});
+  C[i].deviceLocation=true;
   if(autoCity!==null&&autoCity!==i)S.add=S.add.filter(id=>id!==autoCity);
   if(!S.add.includes(i)){autoCity=i;S.add.unshift(i)}
   else if(autoCity!==i)autoCity=null;
@@ -1332,6 +1329,17 @@ html.mobile-web #w>.nv{height:var(--web-nav)}
 html.mobile-web #w>.pn{min-height:0}
 html.mobile-web #w #hero{top:calc(3px + var(--web-top))}
 html.ios-home-screen .mobile-viewport-edge{display:none}
+#ios-install{display:none}
+html.ios-install-guide #ios-install{position:absolute;top:calc(100% + 5px);display:grid;place-items:center;width:36px;height:36px;border:1px solid #ffffff80;border-radius:50%;background:#ffffff33;color:#fff;cursor:pointer}
+#ios-guide{box-sizing:border-box;width:min(320px,calc(100% - 32px));padding:17px;border:1px solid #fff8;border-radius:22px;background:#e6f0f8;color:#16314b;box-shadow:0 12px 36px #0005}
+#w:is(.nvd,.nt) #ios-guide{background:#202b42;color:#edf5ff}
+#ios-guide::backdrop{background:#0b152955}
+#ios-guide header{display:flex;align-items:center;gap:10px;padding-right:30px}
+#ios-guide img{border-radius:9px}
+#ios-guide form{position:absolute;right:8px;top:8px}
+#ios-guide form button{width:32px;height:32px;border-radius:50%;color:inherit;background:#8399b32b;font-size:20px}
+#ios-guide ol{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.45}
+#ios-guide li+li{margin-top:6px}
 html.mobile-web #w>:is(#sh,#rd){
   top:calc(57px + var(--web-top));
   bottom:calc(var(--web-bottom) + var(--web-nav) + 12px)
@@ -1375,13 +1383,19 @@ html.mobile-web #rd .rlyr b{font-size:11px}
 html.mobile-web #rd .rat{color:#fff;text-shadow:0 1px 3px #000;background:#14253acc;opacity:1;padding:2px 4px;border-radius:4px}
 /* Android keeps foreground panels independent of the home view. */
 html.cap.phone #w{--android-panel:#edf4fb}
-html.cap.phone #w.nvd{--android-panel:#222c40}
+html.cap.phone #w:is(.nvd,.nt){--android-panel:#222c40}
 html.cap.phone #w.nvd #pn>.gl,html.cap.phone #w.nt #pn>.gl{background:#222c40;color:#edf5ff}
 html.cap.phone #w:has(>#sh.on,>#rd.on)>:is(.mid,.pn,#hero),
 html.cap.phone #w:has(>#rr.on)>:is(.top,.mid,.pn,.nv,#hero,#sh,#rd){
   visibility:hidden
 }
 html.cap.phone #w>:is(#sh,#rd){background:var(--android-panel);backdrop-filter:none}
+html.cap.phone #rd{--radar-surface:#cfdfed;--radar-text:#16314b;--radar-chrome:#edf6ff}
+html.cap.phone #w:is(.nvd,.nt) #rd{--radar-surface:#283950;--radar-text:#e5effa;--radar-chrome:#13243a}
+html.cap.phone #rd :is(.rail,.rlyr,.rstp,.rlg,.rg,.rmenu){color:var(--radar-text);background:var(--radar-chrome)}
+html.cap.phone #rd .rail{background:var(--radar-surface)}
+html.cap.phone #w:not(.nvd,.nt) #rd #rcb{filter:invert(.89) sepia(.18) hue-rotate(164deg) saturate(1.4)}
+html.cap.phone #w:is(.nvd,.nt) #rd #rcb{filter:sepia(.55) hue-rotate(165deg) saturate(1.9)}
 
 html.cap.phone #w>#rr{display:grid;place-items:center;padding:12px}
 html.cap.phone #rr .rcard{
@@ -1437,6 +1451,26 @@ SECURE=location.protocol==='https:',
 ICO='<path d="M5 8l13-5"/><rect x="3" y="8" width="18" height="12" rx="2.5"/><circle cx="8.5" cy="14" r="2.5"/><path d="M14 12.5h3.5m-3.5 3h3.5"/>',
 rr=document.createElement('div');rr.id='rr';$('#w').appendChild(rr);
 $('.clock-stack').insertAdjacentHTML('beforeend','<button id=rbtn aria-label="Local radio" aria-haspopup=dialog></button>');
+$('.clock-stack').insertAdjacentHTML('beforeend',`
+  <button id="ios-install" type="button" aria-label="Add Skycard to Home Screen" aria-haspopup="dialog">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+      <path d="M13 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v5M9 18h3m5-5v8m-4-4h8"/>
+    </svg>
+  </button>`);
+$('#w').insertAdjacentHTML('beforeend',`
+  <dialog id="ios-guide" aria-labelledby="ios-guide-title">
+    <form method="dialog"><button aria-label="Close install guide" autofocus>×</button></form>
+    <header>
+      <img src="./icons/web/apple-touch-icon.png" width="36" height="36" alt="">
+      <strong id="ios-guide-title">Add Skycard to Home Screen</strong>
+    </header>
+    <ol>
+      <li>Open Safari’s <b>Share</b> menu.</li>
+      <li>Tap <b>Add to Home Screen</b>. If it’s hidden, tap <b>View More</b>.</li>
+      <li>Turn on <b>Open as Web App</b> if shown, then tap <b>Add</b>.</li>
+    </ol>
+  </dialog>`);
+$('#ios-install').onclick=()=>$('#ios-guide').showModal();
 const A=new Audio();A.preload='none';
 const L={key:'',list:[],busy:0,err:0,q:'',cur:null,pl:0,wait:0,rad:25,open:0},MEM={};
 const kc=d=>d.n+'|'+d.lat,ck=()=>kc(cd())+'|'+cd().lon+'@'+L.rad,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
