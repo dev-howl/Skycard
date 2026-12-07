@@ -4,6 +4,13 @@ import { Script } from 'node:vm';
 
 const web = new URL('../web/', import.meta.url);
 const html = await readFile(new URL('index.html', web), 'utf8');
+const rotateStyles = html.match(/\/\* Landscape guidance shares the selected city's scene\. \*\/([\s\S]*?)html:not\(\.tauri\)/)?.[1];
+assert.ok(rotateStyles, 'Mobile rotate screen styles are present');
+assert.equal(
+  [...rotateStyles].filter(char => char === '{').length,
+  [...rotateStyles].filter(char => char === '}').length,
+  'Landscape styles must close before the shared portrait layout'
+);
 for (const [index, script] of [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].entries()) {
   new Script(script[1], { filename: 'Skycard inline script ' + (index + 1) });
 }
