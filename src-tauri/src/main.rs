@@ -3,9 +3,11 @@
 use tauri::{
     image::Image,
     menu::{MenuBuilder, MenuItemBuilder},
-    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+    tray::TrayIconBuilder,
     AppHandle, Emitter, Manager, State, WindowEvent,
 };
+#[cfg(not(target_os = "macos"))]
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconEvent};
 use tauri_plugin_updater::{Update, UpdaterExt};
 use tauri_plugin_window_state::{AppHandleExt, StateFlags};
 
@@ -44,6 +46,8 @@ fn install_prepared_update(app: AppHandle, pending: State<'_, PendingUpdate>) ->
 
 fn show_main(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
+        #[cfg(target_os = "macos")]
+        let _ = app.set_activation_policy(tauri::ActivationPolicy::Regular);
         let _ = window.show();
         let _ = window.unminimize();
         let _ = window.set_focus();
@@ -52,8 +56,19 @@ fn show_main(app: &AppHandle) {
 
 /// `title` is the compact text next to the macOS menu bar icon; `tooltip` is the hover text on every platform.
 #[tauri::command]
-fn set_tray(app: AppHandle, title: String, tooltip: String) -> Result<(), String> {
+fn set_tray(app: AppHandle, title: String, tooltip: String, rgba: Vec<u8>) -> Result<(), String> {
     let tray = app.tray_by_id("skycard").ok_or("Tray icon is unavailable")?;
+    const SIDE: u32 = 32;
+    if rgba.len() != (SIDE * SIDE * 4) as usize {
+        return Err("Invalid weather icon dimensions".into());
+    }
+    #[cfg(target_os = "windows")]
+    if let Some(window) = app.get_webview_window("main") {
+        window.set_icon(Image::new_owned(rgba.clone(), SIDE, SIDE))
+            .map_err(|error| error.to_string())?;
+    }
+    tray.set_icon(Some(Image::new_owned(rgba, SIDE, SIDE)))
+        .map_err(|error| error.to_string())?;
     #[cfg(target_os = "macos")]
     tray.set_title(Some(title.as_str())).map_err(|error| error.to_string())?;
     #[cfg(not(target_os = "macos"))]
@@ -103,6 +118,10 @@ fn main() {
                 api.prevent_close();
                 let _ = window.app_handle().save_window_state(StateFlags::POSITION);
                 let _ = window.hide();
+                #[cfg(target_os = "macos")]
+                if window.label() == "main" {
+                    let _ = window.app_handle().set_activation_policy(tauri::ActivationPolicy::Accessory);
+                }
             }
         })
         .setup(|app| {
@@ -125,7 +144,7 @@ fn main() {
                 .icon(icon)
                 .tooltip("Skycard")
                 .menu(&menu)
-                .show_menu_on_left_click(false)
+                .show_menu_on_left_click(cfg!(target_os = "macos"))
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "show" => show_main(app),
                     "refresh" => {
@@ -138,6 +157,7 @@ fn main() {
                     _ => {}
                 })
                 .on_tray_icon_event(|tray, event| {
+                    #[cfg(not(target_os = "macos"))]
                     if let TrayIconEvent::Click {
                         button: MouseButton::Left,
                         button_state: MouseButtonState::Up,
@@ -146,6 +166,8 @@ fn main() {
                     {
                         show_main(tray.app_handle());
                     }
+                    #[cfg(target_os = "macos")]
+                    let _ = (tray, event);
                 });
 
             #[cfg(target_os = "macos")]
