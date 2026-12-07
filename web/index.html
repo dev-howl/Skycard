@@ -15,6 +15,7 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15171c;--fg:#eceef2;--mut:#99a0ab;--pn:#24262c;--ln:#fff3;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#15171c;--fg:#eceef2;--mut:#99a0ab;--pn:#24262c;--ln:#fff3;color-scheme:dark}
 *{box-sizing:border-box;margin:0;scrollbar-width:none!important;-ms-overflow-style:none}html,body{height:100%}
+html:not(.skycard-ready) #w,html:not(.skycard-ready) #pw{visibility:hidden}
 *::-webkit-scrollbar{display:none!important}
 html.drag-scroll,html.drag-scroll *{cursor:grabbing!important}
 body{font:15px/1.3 Poppins,-apple-system,"Segoe UI",system-ui,sans-serif;background:radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--bg) 65%,#6ea8ff),var(--bg));color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:16px;overflow:auto}
@@ -35,6 +36,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .clock-stack .dt{font-size:14px;line-height:1.22;opacity:.88;white-space:nowrap}
 .pn{height:300px;display:flex;gap:12px;flex:none}
 .gl{flex:1;background:var(--gc);color:var(--gt);border:1px solid #fff9;backdrop-filter:blur(20px);border-radius:26px;padding:14px 16px;box-shadow:0 10px 30px #0000001c;display:flex;flex-direction:column;justify-content:space-between;min-width:0;transition:background .5s,color .5s}
+#w.settings-open .gl,#w.pv .gl{transition:none!important}
 .gl h4{font-weight:400;font-size:12px;display:flex;justify-content:space-between;align-items:center}.gl b{font-size:24px;font-weight:400;line-height:1}.gl p{font-size:12px;opacity:.65}
 .row{display:flex;align-items:flex-end;gap:10px}.bar{flex:1;height:12px;border-radius:9px;position:relative;margin-bottom:3px}.bar i{position:absolute;top:-3px;width:8px;height:18px;border-radius:5px;background:#fff;box-shadow:0 1px 6px #0006;transform:translateX(-50%)}
 .tr{flex:1;height:10px;border-radius:9px;background:#8883;margin-bottom:3px;overflow:hidden}.tr i{display:block;height:100%;border-radius:9px;background:#4a90e2}
@@ -161,6 +163,9 @@ html:not(.tauri) #w .st>[data-setting=desktop],html.phone #w .st>[data-setting=p
 .rprb{position:absolute;width:0;height:0}.rdot{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;border:2px solid #fff;background:#2ea8f0aa;box-shadow:0 0 0 3px #0006;pointer-events:none}
 .rbub{position:absolute;width:150px;background:#0f1722ee;backdrop-filter:blur(12px);border:1px solid #fff3;border-radius:14px;padding:8px 10px;font-size:11px;pointer-events:none}.rpt{opacity:.65;font-size:10px;margin-bottom:5px}.rpg{display:grid;grid-template-columns:auto 1fr;gap:2px 10px}.rpg span{opacity:.65}.rpg b{font-weight:500;font-size:11px;line-height:1.3;text-align:right;white-space:nowrap}.rpg span{font-size:11px}
 .rg{position:absolute;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#0f1722b0;backdrop-filter:blur(10px);border:1px solid #fff3;font-size:13px;color:#fff}.rplay{right:8px;bottom:8px}.rhome{right:8px;bottom:50px}
+#w:not(.nvd) #rd :is(.rg,.rmenu){background:#edf4fbd9;color:#17324b;border-color:#17324b55}
+#w:not(.nvd) #rd .rmenu button.on{background:#2ea8f0;color:#fff}
+#w:not(.nvd) #rd .rail{background:#ffffffcc;color:#17324b}
 .rlyr{position:absolute;left:8px;bottom:50px;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:99px;background:#0f1722c8;backdrop-filter:blur(10px);border:1px solid #fff3;text-align:left;color:#fff}.rlyr i{width:30px;height:30px;border-radius:50%;background:#2ea8f0;display:grid;place-items:center;font-style:normal}.rlyr b{display:block;font-weight:500;font-size:12px}.rlyr span{font-size:10px;opacity:.7}
 .rstp{position:absolute;left:8px;bottom:8px;padding:6px 12px;border-radius:99px;background:#0f1722c8;border:1px solid #fff3;font-size:11px;color:#fff}
 .rmenu{position:absolute;z-index:5;min-width:150px;white-space:nowrap;background:#0f1722f5;backdrop-filter:blur(14px);border-radius:18px;padding:6px;display:none;flex-direction:column;border:1px solid #fff3;color:#fff}.rmenu.on{display:flex}.rmenu button{text-align:left;padding:7px 14px;border-radius:12px;font-size:12px}.rmenu .on{background:#2ea8f0}
@@ -404,10 +409,10 @@ const C=[{n:'Calicut',k:'Kerala, India',t:28,f:31,c:'Pretty Sunny',aqi:72,cl:5,w
 {n:'Oslo',k:'Norway',t:-2,f:-7,c:'Heavy Snow',aqi:17,cl:98,w:20,sr:8.8,ss:15.2,hr:[-2,-2,-3,-3,-4,-4,-4,-5]}];
  C.push({n:'Cork',k:'County Cork, Ireland',t:10,f:8,c:'Overcast',aqi:32,cl:86,w:18,sr:8.2,ss:16.4,hr:[10,10,11,11,10,9,9,8]});
 let autoCity=null;
-const S={ci:0,lock:0,v:0,u:'C',w:'kmh',tod:11.35,add:[0,2,3,4,7,8,1],login:1,mb:1,fx:'auto',fm:'h',dy:0,rl:'rain',rp:1,sz:'l',skin:'sky',look:'auto',pst:0,pho:1,phs:'f'};
+const S={ci:0,lock:0,v:0,u:'C',w:'kmh',tod:11.35,add:[0,2,3,4,7,8,1],login:1,mb:1,fx:'auto',fm:'h',dy:0,rl:'rain',rp:1,sz:'l',skin:'sky',look:'auto',pst:0,pho:1,phs:'f',lang:'en'};
 const htmlText=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const cd=()=>C[S.add[S.ci]],T=c=>Math.round(S.u=='C'?c:c*1.8+32),Wd=v=>S.w=='kmh'?Math.round(v)+' km/h':S.w=='mph'?Math.round(v*.621)+' mph':(v/3.6).toFixed(1)+' m/s';
-Object.assign(S,{startup:'last',effects:'system',clock:'system',radarZoom:'close',pillSize:'l'});
+Object.assign(S,{startup:'last',effects:'system',clock:'system',radarZoom:'close',pillSize:'l',lang:'en'});
 const clockFormatter=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',timeZone:'UTC'});
 const f12=h=>{
   h=((h%24)+24)%24;
@@ -419,7 +424,7 @@ const f12=h=>{
 const sun=d=>{const f=(S.tod-d.sr)/(d.ss-d.sr),day=f>0&&f<1;return{f:Math.min(1,Math.max(0,f)),day,s:day?Math.sin(Math.PI*f):0}};
 const I={0:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',1:'<path d="M7 19h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 12.5 3.3 3.3 0 0 0 7 19z"/><path d="M9 6l-1-2M5 8L3 7"/>',2:'<circle cx=12 cy=12 r=9 /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',3:'<circle cx=12 cy=12 r=3 /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2 2M16.7 16.7l2 2M18.7 5.3l-2 2M7.3 16.7l-2 2"/>'};
 const tr=(en,tk)=>S.lang==='tr'?tk:en;
-const settingTR={'Language':'Dil','Start city':'Başlangıç konumu','Current':'Konumum','Last viewed':'Son şehir','Clock':'Saat','System':'Sistem','Effects':'Efektler','On':'Açık','Off':'Kapalı','Radar zoom':'Radar ölçeği','Close-up':'Yakın','Regional':'Bölgesel','Small':'Küçük','Medium':'Orta','Large':'Büyük','Light':'Açık','Dark':'Koyu','Auto':'Otomatik'};
+const settingTR={'Language':'Dil','Start city':'Başlangıç konumu','Current':'Konumum','Last viewed':'Son şehir','Clock':'Saat','System':'Sistem','Effects':'Efektler','On':'Açık','Off':'Kapalı','Radar zoom':'Radar ölçeği','Close-up':'Yakın','Regional':'Bölgesel','Small':'Küçük','Medium':'Orta','Large':'Büyük','Light':'Açık','Dark':'Koyu','Auto':'Otomatik','Look':'Görünüm','1 hour':'1 saat','3 hours':'3 saat','6 hours':'6 saat','Precipitation':'Yağış','Wind':'Rüzgâr','Clouds':'Bulutlar','Temp':'Sıcaklık','Sunny':'Güneşli','Mostly Sunny':'Çoğunlukla güneşli','Mostly Clear':'Çoğunlukla açık','Partly Cloudy':'Parçalı bulutlu','Overcast':'Kapalı','Light Rain':'Hafif yağmur','Rain':'Yağmur','Snow':'Kar','Fog':'Sis','Clear':'Açık','No stations found':'İstasyon bulunamadı','Filter stations':'İstasyonları filtrele'};
 const seg=(k,o)=>`<div class=sg>${o.map(([v,l])=>`<button data-k=${k} data-v=${v} class="${S[k]==v?'on':''}">${tr(l,settingTR[l]||l)}</button>`).join('')}</div>`;
 const extraSettings=()=>[
   ['Language','lang',[['en','English'],['tr','Türkçe']]],
@@ -490,11 +495,13 @@ o.dataset.city=cityKey;o.style.left=pt.x/360*100+'%';o.style.top=pt.y/170*100+'%
 document.documentElement.lang=tr('en','tr');
 w$.classList.toggle('nvd',s<.1);
 const settingsScroll=$('#pn .st')?.scrollTop;
+document.documentElement.lang=S.lang==='tr'?'tr':'en';
+w$.className='sz-'+S.sz+(S.v==2||S.v==3?' pv':'')+(S.v==3?' settings-open':'')+' ph'+(S.lock?'':' mv')+(s<.1?' nvd':'')+(!P.day?' nt':'');
 put($('#pn'),ph(d));
 const settings=$('#pn .st');
 if(settings&&settingsScroll)settings.scrollTop=settingsScroll;
 put($('#tabs'),[0,1,4,2,3].map(i=>`<button data-v2=${i} class="${S.v==i?'on':''}"><svg viewBox="0 0 24 24">${I[i]}</svg></button>`).join(''));
-$('#tod').value=S.tod;$('#tv').textContent=f12(S.tod);$('#mb').style.display=S.mb?'block':'none';$('#mb').textContent=`☁ ${d.n} ${T(d.t)}°`;document.documentElement.classList.toggle('night-theme',P.s<.1);w$.className='sz-'+S.sz+(S.v==2||S.v==3?' pv':'')+(S.v==3?' settings-open':'')+' ph'+(S.lock?'':' mv')+(s<.1?' nvd':'')+(!P.day?' nt':'');setFx(d);const wk=FX.flash?'storm':FX.snow?'snow':FX.fog>.6?'fog':FX.rain?'rain':FX.wind>20?'wind':'clear';document.documentElement.classList.remove('weather-clear','weather-rain','weather-storm','weather-snow','weather-fog','weather-wind');document.documentElement.classList.add('weather-'+wk);if(P.s<.1)w$.classList.add('nvd');else w$.classList.remove('nvd');detR(d);rdR(d);pillR(d);phR(d);const tg=S.skin=='pill'?$('#pw'):$('#w');if(PAL.parentNode!==tg)tg.appendChild(PAL)}
+$('#tod').value=S.tod;$('#tv').textContent=f12(S.tod);$('#mb').style.display=S.mb?'block':'none';$('#mb').textContent=`☁ ${d.n} ${T(d.t)}°`;document.documentElement.classList.toggle('night-theme',P.s<.1);setFx(d);const wk=FX.flash?'storm':FX.snow?'snow':FX.fog>.6?'fog':FX.rain?'rain':FX.wind>20?'wind':'clear';document.documentElement.classList.remove('weather-clear','weather-rain','weather-storm','weather-snow','weather-fog','weather-wind');document.documentElement.classList.add('weather-'+wk);if(P.s<.1)w$.classList.add('nvd');else w$.classList.remove('nvd');detR(d);rdR(d);pillR(d);phR(d);const tg=S.skin=='pill'?$('#pw'):$('#w');if(PAL.parentNode!==tg)tg.appendChild(PAL)}
 const go=n=>{S.ci=(S.ci+n+S.add.length)%S.add.length;R()};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-k],[data-v2],[data-c],[data-dy],[data-rl],[data-rp],[data-pg]');
 if(t?.dataset.v2==='4'){RV.k='';rKey=''}
@@ -657,7 +664,7 @@ if(ly=='rain'){f.strokeStyle='rgba(255,255,255,.75)';f.lineWidth=.9;f.beginPath(
 if(ly!='clouds'){f.font='10px Poppins,sans-serif';f.textAlign='center';f.lineWidth=3;f.strokeStyle='rgba(10,16,26,.7)';f.fillStyle='#fff';
 for(let j=0;j<5;j++)for(let i=0;i<4;i++){const px=o.W*((i+.5)/4+(j%2?.06:-.06)),py=o.H*(j+.5)/5,[gx,gy]=rGrid(px,py),v=rval(ly,c,gx,gy);let t;
 if(ly=='rain'){if(v<.1)continue;t=v<10?v.toFixed(1):Math.round(v)+''}else if(ly=='wind')t=Math.round(wcv(v))+'';else t=rTemp(v)+'';f.strokeText(t,px,py);f.fillText(t,px,py)}f.textAlign='left'}}
-function rPlace(){const o=RV,s=rS(),P=(kx,ky)=>[o.W/2+(kx-o.cx)*s,o.H/2-(ky-o.cy)*s],pin=$('#rpin'),pl=$('#rpn');if(!pin)return;const[px,py]=P(0,0),vis=px>-10&&px<o.W+10&&py>-10&&py<o.H+10;
+function rPlace(){const o=RV,s=rS(),P=(kx,ky)=>[o.W/2+(kx-o.cx)*s,o.H/2-(ky-o.cy)*s],pin=$('#rpin'),pl=$('#rpn');if(!pin)return;const[px,py]=[o.W/2,o.H/2],vis=true;
 pin.style.display=pl.style.display=vis?'block':'none';pin.style.left=pl.style.left=px+'px';pin.style.top=pl.style.top=py+'px';
 const pb=$('#rprb');if(!o.pr){pb.style.display='none';return}const[qx,qy]=P(o.pr.x,o.pr.y);pb.style.display=qx>0&&qx<o.W&&qy>0&&qy<o.H?'block':'none';pb.style.left=qx+'px';pb.style.top=qy+'px';
 const b=$('#rbub');b.style.left=Math.max(8-qx,Math.min(o.W-158-qx,-75))+'px';if(qy>150){b.style.bottom='14px';b.style.top='auto'}else{b.style.top='14px';b.style.bottom='auto'}}
@@ -739,7 +746,7 @@ const r=Math.min(2,devicePixelRatio||1),cb=$('#rcb'),cf=$('#rcf');cb.width=RV.W*
 rGest(m);rClamp();rUi();rLoop(my)}
 let wmC=null,wmFor='';setInterval(()=>{},60000);
 function postcardButton(){
-  return `<button class="postcard-button" type="button" data-pc="1" aria-label="Share weather postcard" title="Share weather postcard">
+  return `<button class="postcard-button" type="button" data-pc="1" aria-label="${tr('Share weather postcard','Hava kartını paylaş')}" title="${tr('Share weather postcard','Hava kartını paylaş')}">
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <rect x="2.5" y="5.5" width="19" height="13" rx="2"/>
       <path d="m5 15 4-4 4 4m2-3h4m-4 3h4m-2-6h2"/>
@@ -751,7 +758,7 @@ pw.dataset.pillSize=S.pillSize;
 const dk=S.look=='dark'||(S.look=='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);pw.className=(dk?'':'lt')+(S.lock?'':' mv');
 
 const D=DAY(d,6);
-pw.innerHTML=`<button class=pg data-pg=1>⚙</button>${postcardButton()}${S.pst?`<div class=ppv><div class=st>${tr('Skin','Tema')}${seg('skin',[['sky','Sky'],['pill','Pill']])}Look${seg('look',[['auto','Auto'],['light','Light'],['dark','Dark']])}Temp${seg('u',[['C','°C'],['F','°F']])}Wind${seg('w',[['kmh','km/h'],['mph','mph'],['ms','m/s']])}${updateSettings()}</div></div>`:''}
+pw.innerHTML=`<button class=pg data-pg=1>⚙</button>${postcardButton()}${S.pst?`<div class=ppv><div class=st>${tr('Skin','Tema')}${seg('skin',[['sky','Sky'],['pill','Pill']])}${tr('Look','Görünüm')}${seg('look',[['auto','Auto'],['light','Light'],['dark','Dark']])}${tr('Temp','Sıcaklık')}${seg('u',[['C','°C'],['F','°F']])}${tr('Wind','Rüzgâr')}${seg('w',[['kmh','km/h'],['mph','mph'],['ms','m/s']])}${updateSettings()}</div></div>`:''}
 <div class=pt>${ic(kd(d,S.tod).k,!sun(d).day,84)}<div class=pc><b>${htmlText(d.n)}</b><span>${condText(d).toUpperCase()}</span></div><div class=pr2><b>${T(d.t)}°</b><div><i>${T(D[0].hi)}° <small style="color:#ff8a65">▲</small></i><i>${T(D[0].lo)}° <small style="color:#3aa0e8">▼</small></i></div></div></div><hr class=dv>
 <div class=pd>${D.map(x=>`<div class=pp>${/rain|storm|snow/.test(x.q.k)?`<u style="height:${Math.max(28,x.q.p)}%"></u>`:''}<span>${x.n}</span>${ic(x.q.k,0,34)}<b>${T(x.hi)}°</b></div>`).join('')}</div>`;
 const pillSettings=pw.querySelector('.ppv .st');
@@ -1409,7 +1416,7 @@ if(/debug/.test(location.hash+location.search))document.body.classList.add('dbg'
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()=='d'){e.preventDefault();document.body.classList.toggle('dbg')}});
 /* one-time tip */
 try{if(!localStorage.getItem('wxTip')){localStorage.setItem('wxTip',1);setTimeout(()=>toast(matchMedia('(pointer:coarse)').matches?'Tip: swipe left or right to switch city':'Tip: '+(IS_MAC?'⌘':'Ctrl+')+'K to search · ← → switch city',4500),1500)}}catch(e){}
-wxLoad();if(!window.__TAURI__)S.skin='sky';wxSave();R();
+wxLoad();if(!window.__TAURI__)S.skin='sky';wxSave();R();document.documentElement.classList.add('skycard-ready');
 const startupCity=cd();
 if(startAtDevice)here(()=>cd()===startupCity);
 </script>
@@ -1470,7 +1477,9 @@ html.ios-home-screen .mobile-viewport-edge{display:none}
 .postcard-button svg,#ios-install svg{width:14px;height:14px}
 #ios-install{display:none}
 html.ios-install-guide #ios-install{display:grid}
-#pw>.postcard-button{position:absolute;top:9px;left:16px;color:inherit;background:#899aaf24;border-color:#899aaf55;z-index:5}
+#pw>.postcard-button{position:absolute;top:9px;left:16px;color:var(--sky);background:#ffffff12;border-color:#ffffff35;box-shadow:0 3px 12px #0004;z-index:5}
+#pw.lt>.postcard-button{color:#1671aa;background:#ffffff9c;border-color:#ffffffd9;box-shadow:0 3px 12px #6887a044}
+#pw .ppv{transition:none!important;animation:none!important}
 #ios-guide{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(320px,calc(100% - 32px));height:fit-content;max-height:calc(var(--dialog-viewport,100dvh) - 32px);overflow:auto;padding:17px;border:1px solid #fff8;border-radius:22px;background:#e6f0f8;color:#16314b;box-shadow:0 12px 36px #0005}
 #w:is(.nvd,.nt) #ios-guide{background:#202b42;color:#edf5ff}
 html.ios-install-guide #ios-guide::backdrop{background:#050a13e6}
@@ -1801,8 +1810,12 @@ de.classList.toggle('tauri',TAURI);de.classList.toggle('cap',CAP);
 const desktopWindow=TAURI?window.__TAURI__.window.getCurrentWindow():null;
 const mac=TAURI&&/Macintosh/.test(navigator.userAgent);
 de.classList.toggle('mac-desktop',mac);
-let lastSize='',lastWidget='';
+let lastSize='',lastWidget='',resizeTimer=0;
 function syncDesktopSize(){
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(syncDesktopSizeNow,80);
+}
+function syncDesktopSizeNow(){
   const pill=S.skin==='pill',widget=document.getElementById(pill?'pw':'w');
   const header=pill?widget:widget.querySelector('.top');
   if(close.parentNode!==header)header.append(close);
