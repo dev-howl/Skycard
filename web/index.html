@@ -402,7 +402,7 @@ const cityTimeline=()=>{
     const points=values.map((value,i)=>Number.isFinite(value)?[12.5+i*25,13-(value-low)/Math.max(3,high-low)*8]:null);
     const lines=points.map((point,i)=>point&&points[i-1]?`<path d="M${points[i-1].join(' ')}L${point.join(' ')}"/>`:'').join('');
     const dots=points.map(point=>point?`<circle cx="${point[0]}" cy="${point[1]}" r="1.4"/>`:'').join('');
-    const canRemove=S.add.filter(id=>id!==autoCity).length>1&&id!==autoCity;
+    const canRemove=S.add.some(id=>id!==autoCity)&&id!==autoCity;
     return `<div class="timeline-grid timeline-city" data-c=${index} role="button" tabindex="0" aria-current="${city===selected}">
       <span class="timeline-name">${htmlText(city.n)}</span><span class="timeline-now">${T(city.t)}°</span>
       <span class="timeline-chart"><span class="timeline-values">${values.map(value=>`<span>${Number.isFinite(value)?T(value)+'°':'–'}</span>`).join('')}</span>
@@ -1191,10 +1191,10 @@ if(d.locationPlaceholder){
 try{$('#dt').textContent=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:d.tz})}catch(e){}
 if(d.H){const n=$('#tp .n');if(n&&n.firstChild)n.firstChild.nodeValue=S.now?T(d.t):T(tpf(d,S.tod))}
 if(keep){const h2=$('.hs2');if(h2)h2.scrollLeft=sl}if(keep||sm){const c2=$('#vc .ch');if(c2&&cl)c2.scrollLeft=cl}
-if(S.v==2&&S.add.filter(i=>i!==autoCity).length>1)document.querySelectorAll('#pn .ls [data-c]').forEach(r=>r.querySelector('[data-rm]')||r.querySelector('span').insertAdjacentHTML('beforeend',` <em data-rm=${r.dataset.c} style="color:var(--mut)" title=Remove>✕</em>`));
+if(S.v==2&&S.add.some(i=>i!==autoCity))document.querySelectorAll('#pn .ls [data-c]').forEach(r=>r.querySelector('[data-rm]')||r.querySelector('span').insertAdjacentHTML('beforeend',` <em data-rm=${r.dataset.c} style="color:var(--mut)" title=Remove>✕</em>`));
 updStatus();clearTimeout(wxT);wxT=setTimeout(wxSave,500)};
 document.addEventListener('click',e=>{if(e.target.closest('#add,#loc'))C.forEach(c=>c.show=0);
-const r=e.target.closest('[data-rm]');if(r){e.stopPropagation();const x=+r.dataset.rm;if(S.add.filter(i=>i!==autoCity).length>1){S.add.splice(x,1);S.ci=Math.max(0,Math.min(S.add.length-1,S.ci-(x<=S.ci?1:0)));R()}return}
+const r=e.target.closest('[data-rm]');if(r){e.stopPropagation();const x=+r.dataset.rm;if(S.add[x]!==autoCity&&S.add.some(i=>i!==autoCity)){S.add.splice(x,1);S.ci=Math.max(0,Math.min(S.add.length-1,S.ci-(x<=S.ci?1:0)));R()}return}
 if(e.target.closest('[data-loc]')){e.stopPropagation();$('#pal').classList.remove('on');here()}},true);
 addEventListener('pointerup',()=>setTimeout(wxSave,150));
 {const f=document.createDocumentFragment(),u=document.createElement('span'),b=document.createElement('button');u.id='upd';b.id='br';b.textContent='⟳ Refresh';f.append(u,b);$('#ctl').insertBefore(f,$('#ctl').lastElementChild);b.onclick=()=>loadCity(cd(),true)}
