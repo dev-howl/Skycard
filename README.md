@@ -5,9 +5,9 @@
   <p><strong>Local weather, city skylines, and nearby radio.</strong></p>
   <p>Check the forecast, follow the sun and moon, and tune in to radio from the city you’re viewing.</p>
 
-  <a href="https://github.com/dev-howl/Skycard/releases/download/v0.1.6/Skycard-0.1.6-macOS-universal.dmg"><img alt="Download for macOS" src="https://img.shields.io/badge/Download-macOS%20Universal-334155?style=for-the-badge&amp;logo=apple"></a>
-  <a href="https://github.com/dev-howl/Skycard/releases/download/v0.1.6/Skycard-0.1.6-Windows-x64.exe"><img alt="Download for Windows" src="https://img.shields.io/badge/Download-Windows%20x64-2563eb?style=for-the-badge"></a>
-  <a href="https://github.com/dev-howl/Skycard/releases/download/v0.1.6/Skycard-0.1.6-Android.apk"><img alt="Download the Android test APK" src="https://img.shields.io/badge/Download-Android%20APK-15803d?style=for-the-badge&amp;logo=android&amp;logoColor=white"></a>
+  <a href="https://github.com/dev-howl/Skycard/releases/download/v0.1.7/Skycard-0.1.7-macOS-universal.dmg"><img alt="Download for macOS" src="https://img.shields.io/badge/Download-macOS%20Universal-334155?style=for-the-badge&amp;logo=apple"></a>
+  <a href="https://github.com/dev-howl/Skycard/releases/download/v0.1.7/Skycard-0.1.7-Windows-x64.exe"><img alt="Download for Windows" src="https://img.shields.io/badge/Download-Windows%20x64-2563eb?style=for-the-badge"></a>
+  <a href="https://github.com/dev-howl/Skycard/releases/download/v0.1.7/Skycard-0.1.7-Android.apk"><img alt="Download the Android test APK" src="https://img.shields.io/badge/Download-Android%20APK-15803d?style=for-the-badge&amp;logo=android&amp;logoColor=white"></a>
   <a href="https://dev-howl.github.io/Skycard/"><img alt="Open Skycard Web" src="https://img.shields.io/badge/Open-Skycard%20Web-6d28d9?style=for-the-badge"></a>
 
   <p><a href="https://github.com/dev-howl/Skycard/releases/latest">Latest release</a> · <a href="#features">Features</a> · <a href="#build-from-source">Build from source</a></p>
@@ -40,12 +40,12 @@
 
 | Platform | Download | Notes |
 | --- | --- | --- |
-| macOS | [Universal DMG](https://github.com/dev-howl/Skycard/releases/download/v0.1.6/Skycard-0.1.6-macOS-universal.dmg) | Intel and Apple silicon. The widget requires macOS 14 or later. |
-| Windows | [Windows installer](https://github.com/dev-howl/Skycard/releases/download/v0.1.6/Skycard-0.1.6-Windows-x64.exe) | 64-bit NSIS installer. |
-| Android | [Android test APK](https://github.com/dev-howl/Skycard/releases/download/v0.1.6/Skycard-0.1.6-Android.apk) | Debug build for sideloading. |
+| macOS | [Universal DMG](https://github.com/dev-howl/Skycard/releases/download/v0.1.7/Skycard-0.1.7-macOS-universal.dmg) | Intel and Apple silicon. The widget requires macOS 14 or later. |
+| Windows | [Windows installer](https://github.com/dev-howl/Skycard/releases/download/v0.1.7/Skycard-0.1.7-Windows-x64.exe) | 64-bit NSIS installer. |
+| Android | [Android test APK](https://github.com/dev-howl/Skycard/releases/download/v0.1.7/Skycard-0.1.7-Android.apk) | Debug build for sideloading. |
 | Web | [Open Skycard](https://dev-howl.github.io/Skycard/) | Runs in desktop and mobile browsers. |
 
-The macOS DMG is ad-hoc signed and has no Apple notarization. File hashes are available in the release. [SHA-256 checksums](https://github.com/dev-howl/Skycard/releases/download/v0.1.6/SHA256SUMS.txt)
+The macOS DMG is ad-hoc signed and has no Apple notarization. File hashes are available in the release. [SHA-256 checksums](https://github.com/dev-howl/Skycard/releases/download/v0.1.7/SHA256SUMS.txt)
 
 ## Mobile web
 
