@@ -29,4 +29,4 @@ npm run tauri -- signer sign "$archive" --app-version "$(node -p "require('./pac
 ditto "$app" "$work_dir/image/Skycard.app"
 ln -s /Applications "$work_dir/image/Applications"
 hdiutil create -volname Skycard -srcfolder "$work_dir/image" -format UDZO \
-    "$bundle/dmg/Skycard-0.1.8-macOS-universal.dmg"
+    "$bundle/dmg/Skycard-0.1.9-macOS-universal.dmg"
