@@ -1,6 +1,6 @@
 {
   "identifier": "main",
-  "description": "Skycard desktop window and launch-at-login setting",
+  "description": "Skycard desktop window, window position memory and launch-at-login setting",
   "windows": [
     "main"
   ],
@@ -12,8 +12,13 @@
     "core:default",
     "autostart:default",
     "updater:default",
+    "window-state:default",
     "core:window:allow-start-dragging",
     "core:window:allow-set-size",
+    "core:window:allow-set-position",
+    "core:window:allow-outer-position",
+    "core:window:allow-outer-size",
+    "core:window:allow-scale-factor",
     "core:window:allow-close"
   ]
 }

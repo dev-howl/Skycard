@@ -25,9 +25,9 @@
 | **Weather map** | Explore rain, wind, temperature, and cloud layers. |
 | **Local radio** | Browse stations near the selected city and play available streams. |
 | **Weather postcards** | Copy a shareable weather postcard with the city’s skyline. |
-| **Desktop widgets** | Use Skycard in a borderless desktop window or add the native Skycard Weather widget to macOS. |
+| **Desktop widgets** | Use Skycard in a borderless desktop window that reopens where you left it, or add the native Skycard Weather widget to macOS. |
+| **Tray** | Hover the tray or menu bar icon for the current weather. Right-click for Show, Refresh and Quit. Closing the window keeps Skycard running in the tray. |
 | **Mobile presentation** | Android and mobile web use the Sky theme and a portrait-only layout. Android silhouettes stay still instead of reacting to device tilt. |
-| **Windows tray** | Keep Skycard in the notification area with a compact weather icon. |
 | **Background updates** | Desktop builds check GitHub Releases, download and verify updates in the background, then ask only for the final restart. |
 
 ## Get started
@@ -110,7 +110,7 @@ The sync step generates or refreshes the Android project, applies the launcher i
 | Component | Implementation |
 | --- | --- |
 | Shared interface | HTML, CSS, and JavaScript in `web/`. |
-| Desktop | Tauri and Rust provide the native window and tray, including the compact Windows notification-area icon. |
+| Desktop | Tauri and Rust provide the native window, tray with right-click menu, window-position memory, and updater. |
 | macOS widget | SwiftUI and WidgetKit provide the desktop and Notification Center widget. |
 | Android | Capacitor packages the shared web interface in a native Android app. |
 | Data | Open-Meteo supplies weather, air quality, and city search. Radio Browser supplies the station directory. |

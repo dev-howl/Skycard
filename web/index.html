@@ -158,7 +158,8 @@ html.tauri body #w{width:400px;box-shadow:none;transition:none}
 html.tauri body #w.sz-s{width:320px}
 html.tauri body #pw{width:540px;box-shadow:none;overflow:visible}
 .native-close{position:absolute;right:6px;top:50%;transform:translateY(calc(-50% - 10px));display:grid;place-items:center;width:28px;height:28px;border-radius:50%;visibility:hidden;opacity:0;pointer-events:none}
-.native-close::before{content:'';width:12px;height:12px;border-radius:50%;background:#ff5f57}
+.native-close::before{content:'';width:12px;height:12px;border-radius:50%;background:#9aa0aa;transition:background .12s}
+.native-close:hover::before{background:#ff5f57}
 html.window-focused .native-close{visibility:visible;transition:opacity .14s}
 html.window-focused :is(#w,#pw):hover .native-close,html.window-focused .native-close:focus-visible{opacity:1;pointer-events:auto}
 .native-close:active::before{background:#e54844}
@@ -208,8 +209,17 @@ html.phone .st{align-content:start}
 html.phone #pn>.gl{justify-content:space-between!important}
 @media (min-height:760px){html.phone .vb{height:46px}html.phone .dk{padding-top:12px}html.phone .hs2{margin:4px 0}}
 
+/* Android WebView re-rasterises every backdrop blur on each repaint (flicker): use plain translucent glass there. */
+html.cap *,html.cap *::before,html.cap *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.cap .cl{will-change:transform}
+/* Use the whole screen: slimmer page margin, and the home card scales up to the free height (see fitHome). */
+html.phone #w,html.phone #pw{--phone-pad:12px}
+html.phone #pn.fit>.gl>*{zoom:var(--pz,1)}
+/* Tablets (portrait): bigger header block too */
+@media (min-width:600px){html.phone #w>.top,html.phone #w>.mid{zoom:1.5}}
+html.phone #pn.fit>.gl{justify-content:space-between}
 /* ---- Very narrow phones (320-360 px wide) ---- */
-html.phone.xs #w{--phone-pad:14px}
+html.phone.xs #w{--phone-pad:10px}
 html.xs #w>#sh,html.xs #w>#rd{top:70px;bottom:80px;left:10px;right:10px}
 html.xs .nv{height:54px}
 /* Reserve the installed app's bottom safe area and navigation below its sheets. */
@@ -335,7 +345,7 @@ if(S.v<2||S.v==4||S.v==5)return homeCard(d);if(0)return `<div class=gl><h4>Air Q
 <div class=gl><h4>Cloud Cover<svg width=22 height=22 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.6 stroke-linejoin=round><path d="M7 19h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 12.5 3.3 3.3 0 0 0 7 19z"/></svg></h4><div class=row><div><b>${d.cl}%</b><p>${cl}</p></div><div class=tr><i style="width:${Math.max(8,d.cl)}%"></i></div></div></div>`;
 if(S.v==1){const a=Math.min(...d.hr),b=Math.max(...d.hr),h=Math.floor(S.tod);return `<div class=gl><div class=hr>${d.hr.map((v,i)=>`<div><span>${T(v)}°</span><u style="height:${14+(v-a)/((b-a)||1)*34}px"></u><s>${(((h+i)%24)%12||12)+((h+i)%24<12?'a':'p')}</s></div>`).join('')}</div></div>`}
 if(S.v==2)return `<div class=gl><div class=ls>${S.add.filter(i=>i!==autoCity).map(i=>{const c=C[i];return `<div data-c=${S.add.indexOf(i)} class="${i==S.add[S.ci]?'on':''}">${htmlText(c.n)}<span>${htmlText(c.k)} · ${T(c.t)}°</span></div>`}).join('')}</div></div>`;
-return `<div class=gl><div class=st><div>Temp${seg('u',[['C','°C'],['F','°F']])}</div><div>Wind${seg('w',[['kmh','km/h'],['mph','mph'],['ms','m/s']])}</div><div data-setting=desktop>Launch at login${seg('login',[[0,'Off'],[1,'On']])}</div><div data-setting=desktop>Menu bar mini${seg('mb',[[0,'Off'],[1,'On']])}</div><div data-setting=position>Size${seg('sz',[['s','Small'],['m','Medium'],['l','Large']])}</div><div>Skin${seg('skin',[['sky','Sky'],['pill','Pill']])}</div><div ${S.skin=='pill'?'':'class=dis inert'}>Pill look${seg('look',[['auto','Auto'],['light','Light'],['dark','Dark']])}</div><div data-setting=position>Lock position${seg('lock',[[0,'Off'],[1,'On']])}</div><div>Postcard<div class=sg><button data-pc=1>${PCL}</button></div></div><div class=ur><span class=updt>${weatherStatus(d)}</span><div class=sg><button data-rf=1>Refresh</button></div></div><div class=sig>howl.dev</div></div></div>`};
+return `<div class=gl><div class=st><div>Temp${seg('u',[['C','°C'],['F','°F']])}</div><div>Wind${seg('w',[['kmh','km/h'],['mph','mph'],['ms','m/s']])}</div><div data-setting=desktop>Launch at login${seg('login',[[0,'Off'],[1,'On']])}</div><div data-setting=position>Size${seg('sz',[['s','Small'],['m','Medium'],['l','Large']])}</div><div>Skin${seg('skin',[['sky','Sky'],['pill','Pill']])}</div><div ${S.skin=='pill'?'':'class=dis inert'}>Pill look${seg('look',[['auto','Auto'],['light','Light'],['dark','Dark']])}</div><div data-setting=position>Lock position${seg('lock',[[0,'Off'],[1,'On']])}</div><div>Postcard<div class=sg><button data-pc=1>${PCL}</button></div></div><div class=ur><span class=updt>${weatherStatus(d)}</span><div class=sg><button data-rf=1>Refresh</button></div></div><div class=sig>howl.dev</div></div></div>`};
 function skyPalette(P){
   const s=P.s,warmth=P.day?Math.max(0,1-s*2.2):0,hue=Math.round(205-180*warmth);
   return {
@@ -345,22 +355,25 @@ function skyPalette(P){
     bottom:`hsl(215 10% ${14+80*s}%)`
   };
 }
+/* Write markup only when it changed: unchanged updates must not rebuild the DOM (that flickers on Android). */
+function put(el,html,force){if(!force&&el.__h===html)return;el.__h=html;el.innerHTML=html}
+const GA=window.Capacitor?.isNativePlatform?.()?'cc':'a6';
 function R(){const d=cd(),P=sun(d),s=P.s,w$=$('#w'),palette=skyPalette(P);
 $('#sky').style.background=`linear-gradient(180deg,${palette.top} 0%,${palette.middle} 52%,${palette.bottom} 100%)`;
 $('#sky').style.setProperty('--co',.1+d.cl/100*.75);$('#ov').style.background=`rgba(70,80,95,${d.cl/100*.45})`;
 const sn=$('#sun');sn.style.background=s>.05?'radial-gradient(circle at 35% 35%,#ffe27a,#ffab1a)':'radial-gradient(circle at 35% 35%,#fff,#b9c3e6)';sn.style.boxShadow=`0 0 ${20+30*s}px ${8+14*s}px rgba(255,${s>.05?200:230},${s>.05?60:255},${.25+.4*s})`;sn.style.opacity=.35+.65*Math.max(s,.15);
-w$.style.setProperty('--gc',s<.1?'#1e2036a6':'#ffffffa6');w$.style.setProperty('--gt',s<.1?'#fff':'#1b1c21');
-$('#loc').innerHTML=`<svg width=15 height=15 viewBox="0 0 24 24" fill=currentColor><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.500a2.500 2.500 0 0 1 0 5z"/></svg><span class=lt>${htmlText(d.n)}, ${htmlText(d.k)}</span>`;
-$('#tp').innerHTML=`<div class=wi></div><div class=n>${T(d.t)}<sup>°</sup></div>${condText(d)}`;
+w$.style.setProperty('--gc',s<.1?'#1e2036'+GA:'#ffffff'+GA);w$.style.setProperty('--gt',s<.1?'#fff':'#1b1c21');
+put($('#loc'),`<svg width=15 height=15 viewBox="0 0 24 24" fill=currentColor><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.500a2.500 2.500 0 0 1 0 5z"/></svg><span class=lt>${htmlText(d.n)}, ${htmlText(d.k)}</span>`);
+put($('#tp'),`<div class=wi></div><div class=n>${T(d.t)}<sup>°</sup></div>${condText(d)}`);
 $('#tm').textContent=f12(S.tod);$('#dt').textContent=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const p=$('#ap'),pt=p.getPointAtLength(P.f*p.getTotalLength()),o=$('#orb'),cityKey=S.add[S.ci];
 o.classList.toggle('orbit-tracking',o.dataset.city===String(cityKey));
 o.dataset.city=cityKey;o.style.left=pt.x/360*100+'%';o.style.top=pt.y/170*100+'%';
 const settingsScroll=$('#pn .st')?.scrollTop;
-$('#pn').innerHTML=ph(d);
+put($('#pn'),ph(d),S.v==2);
 const settings=$('#pn .st');
 if(settings&&settingsScroll)settings.scrollTop=settingsScroll;
-$('#tabs').innerHTML=[0,1,4,2,3].map(i=>`<button data-v2=${i} class="${S.v==i?'on':''}"><svg viewBox="0 0 24 24">${I[i]}</svg></button>`).join('');
+put($('#tabs'),[0,1,4,2,3].map(i=>`<button data-v2=${i} class="${S.v==i?'on':''}"><svg viewBox="0 0 24 24">${I[i]}</svg></button>`).join(''));
 $('#tod').value=S.tod;$('#tv').textContent=f12(S.tod);$('#mb').style.display=S.mb?'block':'none';$('#mb').textContent=`☁ ${d.n} ${T(d.t)}°`;w$.className='sz-'+S.sz+(S.v==2||S.v==3?' pv':'')+(S.v==3?' settings-open':'')+' ph'+(S.lock?'':' mv')+(P.s<.1?' nvd':'');setFx(d);detR(d);rdR(d);pillR(d);phR(d);const tg=S.skin=='pill'?$('#pw'):$('#w');if(PAL.parentNode!==tg)tg.appendChild(PAL)}
 const go=n=>{S.ci=(S.ci+n+S.add.length)%S.add.length;R()};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-k],[data-v2],[data-c],[data-dy],[data-rl],[data-rp],[data-pg]');
@@ -397,11 +410,12 @@ else{
   b.style.top=q.y/170*100+'%';
   b.style.cssText+=`;width:20px;height:20px;background:none;box-shadow:none;opacity:${.72+.28*clarity};filter:none`;
 }
-b.innerHTML='';
+if(P.day)b.innerHTML='';
 const sg=[d.n,m,o.rain,o.snow,o.wind].join();if(sg!=SG){SG=sg;RP=[...Array(Math.round(o.rain*220))].map(mkp);SP=[...Array(Math.round(o.snow*130))].map(mkp);GS=[...Array(o.wind>=18?Math.round((o.wind-14)*.7):0)].map(mkg)}
 if(!run&&!RM){run=1;requestAnimationFrame(loop)}}
 function loop(t){const c=FXS,w=c.clientWidth,h=c.clientHeight,r=Math.min(2,devicePixelRatio||1),o=FX;
 if(c.width!=w*r||c.height!=h*r){c.width=w*r;c.height=h*r}fc.setTransform(r,0,0,r,0,0);fc.clearRect(0,0,w,h);
+if(!(o.fog||o.rain||o.snow||o.flash||GS.length)){run=0;return}
 if(o.fog)for(let i=0;i<5;i++){let x=i*w*.35+t*.012*(1+o.wind/25)*(i%2?1:-.8);x=((x%(w*1.5))+w*1.5)%(w*1.5)-w*.25;const y=h*(.25+i*.15),g=fc.createRadialGradient(x,y,0,x,y,w*.55);g.addColorStop(0,`rgba(235,240,247,${o.fog*.42})`);g.addColorStop(1,'rgba(235,240,247,0)');fc.fillStyle=g;fc.fillRect(0,0,w,h)}
 fc.lineCap='round';fc.lineWidth=1.4;
 GS.forEach(g=>{g.x+=.0035*g.v*o.wind/20;if(g.x>1.1){g.x=-.25;g.y=Math.random()}const X=g.x*w,Y=g.y*h,k=7*Math.sin(t*.003+g.y*9);fc.strokeStyle=`rgba(255,255,255,${g.a})`;fc.beginPath();fc.moveTo(X,Y);fc.bezierCurveTo(X+g.l*.35,Y-k,X+g.l*.65,Y+k,X+g.l,Y);fc.stroke()});
@@ -733,7 +747,7 @@ function cityArtworkLayers(art,groundSize='',skylineSize=''){
 function phR(d){
   const p=$('#ph'),art=cityArtwork(d);
   p.style.opacity=art.opacity;
-  p.innerHTML=cityArtworkLayers(art);
+  put(p,cityArtworkLayers(art));
 }
 let DRG=0;const OFF={x:0,y:0},mvEl=()=>S.skin=='pill'?$('#pw'):$('#w'),applyOff=()=>{if(window.__TAURI__)return;$('#w').style.translate=$('#pw').style.translate=OFF.x+'px '+OFF.y+'px'},HND='#w .top,#w .mid,#pw .pt';
 document.addEventListener('pointerdown',e=>{if(e.button!==0||S.lock||!e.target.closest(HND)||e.target.closest('button,input,a'))return;
@@ -799,7 +813,7 @@ function X(){const d=cd(),P=sun(d),night=!P.day,s=P.s;w.classList.toggle('nt',ni
 let bg='none';if(P.day){const g=Math.max(0,1-s*3);if(g>0)bg=`radial-gradient(90% 60% at ${P.f<.5?15:85}% 100%,rgba(255,140,50,${.6*g}),transparent 70%)`}
 else{const m=Math.min((S.tod-d.ss+24)%24,(d.sr-S.tod+24)%24);if(m<1.2)bg=`linear-gradient(0deg,rgba(120,90,210,${.4*(1-m/1.2)}),transparent 65%)`}
 $('#gh').style.background=bg;
-const o=$('#orb');if(night&&o.innerHTML==='')moon(o);
+const o=$('#orb');{const mk=Math.floor((Date.now()-Date.UTC(2000,0,6,18,14))/216e5);if(night&&(o.innerHTML===''||o.dataset.mk!=mk)){moon(o);o.dataset.mk=mk}}
 // weather voice, chips
 const weatherBadges=`<p>${htmlText(voice(d))}</p><div class=ch>${chips(d)}</div>`;
 if(weatherBadges!==lastVoice){
@@ -830,14 +844,14 @@ if(S.v==2){const ls=$('#pn .ls');if(ls){const ids=S.add.filter(i=>C[i]!==d);if(P
 const rows=ls.querySelectorAll('[data-c]');rows.forEach(r=>{const ci=S.add[+r.dataset.c];r.querySelector('span').insertAdjacentHTML('beforeend',` <em data-pin=${ci} title="Compare" ${ci==PIN?'style="font-weight:700"':''}>⇄</em>`)});
 if(PIN!=null){const B=C[PIN],dt=Math.round(Math.abs(B.t-d.t)),dh=tzo(B)-tzo(d),bs=S.add.map(i=>C[i]).sort((a,b)=>sc(b)-sc(a))[0];
 ls.insertAdjacentHTML('afterbegin',`<p class=cmw><b>⇄ ${htmlText(d.n)} ${T(d.t)}° vs ${htmlText(B.n)} ${T(B.t)}°</b><br>${dt?`${htmlText(B.n)} is ${dt}° ${B.t>d.t?'warmer':'colder'}`:'Same temperature'} · ${dh?`${B.n} is ${dh>0?'+':''}${dh}h`:'same time'}<br>🏆 Nicest right now: ${htmlText(bs.n)}</p>`)}}}
-sdraw(0)}
+sdraw(performance.now())}
 const Rz=R;R=function(){Rz();X()};
 // stars + shooting stars
 const st=$('#st'),sx=st.getContext('2d'),SS=[...Array(80)].map(()=>({x:Math.random(),y:Math.random()*.62,r:Math.random()*1.2+.3,p:Math.random()*6}));let sh=null;
 function sdraw(t){const W=st.clientWidth,H=st.clientHeight;if(st.width!=W||st.height!=H){st.width=W;st.height=H}sx.clearRect(0,0,W,H);const d=cd(),vis=sun(d).day?0:Math.max(0,1-d.cl/100*1.1-FX.rain-FX.fog);if(vis<.05)return;
 SS.forEach(q=>{sx.globalAlpha=vis*.85*(.6+.4*Math.sin(t*.002+q.p));sx.fillStyle='#fff';sx.beginPath();sx.arc(q.x*W,q.y*H,q.r,0,7);sx.fill()});
 if(!RM){if(!sh&&vis>.3&&Math.random()<.004)sh={x:Math.random()*.7*W,y:Math.random()*.25*H,t:t};if(sh){const p=(t-sh.t)/800;if(p>1)sh=null;else{const x=sh.x+p*190,y=sh.y+p*80,g=sx.createLinearGradient(x-50,y-22,x,y);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,'#fff');sx.globalAlpha=(1-p)*vis;sx.strokeStyle=g;sx.lineWidth=1.6;sx.beginPath();sx.moveTo(x-50,y-22);sx.lineTo(x,y);sx.stroke()}}}sx.globalAlpha=1}
-if(!RM){if(window.Capacitor?.isNativePlatform?.()){const sl=()=>{sdraw(performance.now());setTimeout(sl,83)};sl()}else{const sl=t=>{sdraw(t);requestAnimationFrame(sl)};requestAnimationFrame(sl)}}
+if(!RM){if(window.Capacitor?.isNativePlatform?.()){const sl=()=>{sdraw(performance.now());setTimeout(sl,66)};sl()}else{const sl=t=>{sdraw(t);requestAnimationFrame(sl)};requestAnimationFrame(sl)}}
 // parallax (pointer + device tilt)
 w.addEventListener('pointermove',e=>{const r=w.getBoundingClientRect();w.style.setProperty('--px',((e.clientX-r.left)/r.width-.5)*2);w.style.setProperty('--py',((e.clientY-r.top)/r.height-.5)*2)});
 w.addEventListener('pointerleave',()=>{w.style.setProperty('--px',0);w.style.setProperty('--py',0)});
@@ -1029,9 +1043,9 @@ function updStatus(){
 const R2=R;R=function(){const d0=cd(),keep=TK;if(S.now)S.tod=chour(d0);d0.sh=shiftOf(d0);d0.live=d0.at&&Date.now()-d0.at<18e5?1:0;
 const h=$('.hs2'),sl=h?h.scrollLeft:0,cc=$('#vc .ch'),cl=cc?cc.scrollLeft:0,cu=S.add[S.ci],sm=cu===WXC;WXC=cu;R2();ensure(cd());const d=cd();
 try{$('#dt').textContent=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:d.tz})}catch(e){}
-if(d.H&&!S.now){const n=$('#tp .n');if(n&&n.firstChild)n.firstChild.nodeValue=T(tpf(d,S.tod))}
+if(d.H){const n=$('#tp .n');if(n&&n.firstChild)n.firstChild.nodeValue=S.now?T(d.t):T(tpf(d,S.tod))}
 if(keep){const h2=$('.hs2');if(h2)h2.scrollLeft=sl}if(keep||sm){const c2=$('#vc .ch');if(c2&&cl)c2.scrollLeft=cl}
-if(S.v==2&&S.add.filter(i=>i!==autoCity).length>1)document.querySelectorAll('#pn .ls [data-c]').forEach(r=>r.querySelector('span').insertAdjacentHTML('beforeend',` <em data-rm=${r.dataset.c} style="color:var(--mut)" title=Remove>✕</em>`));
+if(S.v==2&&S.add.filter(i=>i!==autoCity).length>1)document.querySelectorAll('#pn .ls [data-c]').forEach(r=>r.querySelector('[data-rm]')||r.querySelector('span').insertAdjacentHTML('beforeend',` <em data-rm=${r.dataset.c} style="color:var(--mut)" title=Remove>✕</em>`));
 updStatus();clearTimeout(wxT);wxT=setTimeout(wxSave,500)};
 document.addEventListener('click',e=>{if(e.target.closest('#add,#loc'))C.forEach(c=>c.show=0);
 const r=e.target.closest('[data-rm]');if(r){e.stopPropagation();const x=+r.dataset.rm;if(S.add.filter(i=>i!==autoCity).length>1){S.add.splice(x,1);S.ci=Math.max(0,Math.min(S.add.length-1,S.ci-(x<=S.ci?1:0)));R()}return}
@@ -1263,13 +1277,22 @@ function syncDesktopSize(){
   const key=width+'x'+height;
   if(!width||!height||key===lastSize)return;
   lastSize=key;
-  desktopWindow.setSize(new window.__TAURI__.dpi.LogicalSize(width,height)).catch(()=>{if(lastSize===key)lastSize=''});
+  desktopResize=desktopResize.then(()=>applyDesktopSize(width,height)).catch(()=>{if(lastSize===key)lastSize=''});
+}
+/* The first size at launch keeps the restored top-left position. Later size changes keep the TOP-RIGHT corner fixed. */
+let desktopResize=Promise.resolve(),firstDesktopSize=true;
+function applyDesktopSize(width,height){
+  const {LogicalSize,PhysicalPosition}=window.__TAURI__.dpi;
+  if(firstDesktopSize){firstDesktopSize=false;return desktopWindow.setSize(new LogicalSize(width,height))}
+  return Promise.all([desktopWindow.scaleFactor(),desktopWindow.outerPosition(),desktopWindow.outerSize()]).then(([scale,pos,size])=>{
+    const x=pos.x+size.width-Math.round(width*scale),move=x===pos.x?Promise.resolve():desktopWindow.setPosition(new PhysicalPosition(x,pos.y));
+    return move.then(()=>desktopWindow.setSize(new LogicalSize(width,height)));
+  });
 }
 const close=desktopWindow?document.createElement('button'):null;
 if(close){
   close.type='button';close.className='native-close';
   close.setAttribute('aria-label','Close Skycard window');
-  close.title='Close Skycard';
   close.onclick=()=>desktopWindow.close();
   const syncWindowFocus=()=>de.classList.toggle('window-focused',document.hasFocus());
   addEventListener('focus',syncWindowFocus);
@@ -1281,6 +1304,7 @@ if(close){
     }
   });
 }
+if(TAURI)addEventListener('contextmenu',event=>event.preventDefault(),true);
 function shareWidget(invoke,city){
   if(!mac||!Number.isFinite(city.lat)||!Number.isFinite(city.lon))return;
   const day=sun(city).day, key=JSON.stringify([city.n,city.lat,city.lon,S.u,day]);
@@ -1337,22 +1361,41 @@ function tidy(){
 
 }
 
-/* desktop app: native tray title + launch at login */
+/* desktop app: tray, macOS widget data + launch at login */
 let lastTray='',lastLogin=null;
 function native(){
   if(!TAURI)return;
   syncDesktopSize();
-  const inv=window.__TAURI__.core.invoke,d=cd(),title=d.n+' '+T(d.t)+'\u00b0',key=title+'|'+S.mb;
+  const inv=window.__TAURI__.core.invoke,d=cd();
   shareWidget(inv,d);
-  if(key!==lastTray){lastTray=key;inv('set_tray',{title,visible:!!S.mb}).catch(()=>{})}
+  /* tray: compact title (macOS menu bar) + multi-line hover tooltip (kept under Windows' 127 character limit) */
+  const D0=DAY(d,1)[0],rain=kd(d,S.tod).p,
+    tip=[`${d.n} · ${T(d.t)}°${d.c&&d.c!=='Loading…'?' '+d.c:''}`,`Feels like ${T(d.f)}° · H ${T(D0.hi)}° L ${T(D0.lo)}°`,`Wind ${Wd(d.w)}${rain?` · Rain ${rain}%`:''}`].join('\n').slice(0,120),
+    title=T(d.t)+'°',key=title+'|'+tip;
+  if(key!==lastTray){lastTray=key;inv('set_tray',{title,tooltip:tip}).catch(()=>{lastTray=''})}
   if(lastLogin!==null&&S.login!==lastLogin){lastLogin=S.login;inv('plugin:autostart|'+(S.login?'enable':'disable')).catch(()=>{})}
 }
 if(TAURI)window.__TAURI__.core.invoke('plugin:autostart|is_enabled').then(v=>{S.login=v?1:0;lastLogin=S.login;R()}).catch(()=>{lastLogin=S.login});
 
-const Rs=R;R=function(){Rs();tidy();native()};
+/* Phones and tablets: scale the home card up so it fills the free height instead of leaving dead gaps. */
+let fitKey='';
+function fitHome(){
+  const pn=document.getElementById('pn'),gl=pn&&pn.firstElementChild;
+  if(!pn||!phone()||!gl||!gl.querySelector('.hs2')){if(pn){pn.classList.remove('fit');fitKey=''}return}
+  const key=[gl.clientWidth,gl.clientHeight,innerWidth,innerHeight,gl.children.length].join();
+  if(key===fitKey&&pn.classList.contains('fit'))return;
+  pn.classList.remove('fit');pn.style.removeProperty('--pz');
+  const cs=getComputedStyle(gl),kids=[...gl.children],natural=kids.reduce((a,k)=>a+k.offsetHeight,0),
+    room=gl.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-12*(kids.length-1),
+    zw=Math.max(1,(gl.clientWidth-24)/250),z=Math.round(Math.max(1,Math.min(room/natural,zw,innerWidth>=600?2.4:1.7))*50)/50;
+  fitKey=key;
+  if(z>1.01){pn.style.setProperty('--pz',z);pn.classList.add('fit')}
+}
+const Rs=R;R=function(){Rs();tidy();native();fitHome()};
 
 /* Prepare verified desktop updates quietly; ask only when a restart is needed. */
 if(TAURI){
+  window.__TAURI__.event.listen('skycard-refresh',()=>loadCity(cd(),true));
   const prompt=document.getElementById('update-prompt'),restart=document.getElementById('update-restart'),message=document.getElementById('update-message');
   window.__TAURI__.core.invoke('prepare_update').then(version=>{
     if(!version)return;
@@ -1370,13 +1413,17 @@ if(TAURI){
 /* rotate / resize: rebuild layout-dependent parts (radar canvas sizes) */
 let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{rKey='';R()},150)});
 
+/* Lock the web app to portrait where the browser allows it (installed or fullscreen on Android). iOS Safari cannot lock, so the rotate prompt stays there. */
+const lockPortrait=()=>{if(TAURI||CAP)return;try{const o=screen.orientation;o&&o.lock&&o.lock('portrait').catch(()=>{})}catch(e){}};
+lockPortrait();
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)lockPortrait()});
 if(!TAURI&&!CAP&&document.fullscreenEnabled&&typeof de.requestFullscreen==='function'&&
   !navigator.standalone&&!matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches){
   const enterMobileFullscreen=event=>{
     if(!phone()||!event.isTrusted||navigator.userActivation?.isActive===false||
       event.target.closest('input,textarea,select,[contenteditable],[data-pc],a[href]'))return;
     document.removeEventListener('click',enterMobileFullscreen,true);
-    if(!document.fullscreenElement)de.requestFullscreen().catch(()=>{});
+    if(!document.fullscreenElement)de.requestFullscreen().then(lockPortrait,()=>{});
   };
   document.addEventListener('click',enterMobileFullscreen,true);
 }
