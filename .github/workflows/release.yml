@@ -64,11 +64,6 @@ jobs:
       - name: Name release assets
         shell: pwsh
         run: |
-          $archive = Get-ChildItem src-tauri/target/x86_64-pc-windows-msvc/release/bundle -Recurse -File | Where-Object { $_.Name -match '\.nsis\.zip$' } | Select-Object -First 1
-          if (!$archive) { throw 'Tauri did not create the signed NSIS updater archive' }
-          Copy-Item $archive.FullName Skycard-0.1.2-Windows-x64.nsis.zip
-          if (!(Test-Path "$($archive.FullName).sig")) { throw 'Tauri did not create the signed NSIS updater archive signature (.nsis.zip.sig)' }
-          Copy-Item "$($archive.FullName).sig" Skycard-0.1.2-Windows-x64.nsis.zip.sig
           $exe = Get-ChildItem src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe | Select-Object -First 1
           if (!$exe) { throw 'Tauri did not create the NSIS installer' }
           $sig = "$($exe.FullName).sig"
@@ -81,8 +76,6 @@ jobs:
           path: |
             Skycard-0.1.2-Windows-x64.exe
             Skycard-0.1.2-Windows-x64.exe.sig
-            Skycard-0.1.2-Windows-x64.nsis.zip
-            Skycard-0.1.2-Windows-x64.nsis.zip.sig
           if-no-files-found: error
 
   android:
