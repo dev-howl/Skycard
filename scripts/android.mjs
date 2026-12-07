@@ -34,4 +34,7 @@ if (!activity.test(xml)) throw new Error('Unable to locate Android MainActivity 
 const portraitXml = xml.replace(activity, tag => tag.includes('android:screenOrientation=')
   ? tag.replace(/android:screenOrientation="[^"]*"/, 'android:screenOrientation="portrait"')
   : tag.replace(/>$/, ' android:screenOrientation="portrait">'));
-if (portraitXml !== xml) await writeFile(manifest, portraitXml);
+const permissions = ['android.permission.ACCESS_COARSE_LOCATION', 'android.permission.ACCESS_FINE_LOCATION'];
+const withLocation = permissions.reduce((text, permission) =>
+  text.includes(`android:name="${permission}"`) ? text : text.replace('</manifest>', `    <uses-permission android:name="${permission}" />\n</manifest>`), portraitXml);
+if (withLocation !== xml) await writeFile(manifest, withLocation);

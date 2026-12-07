@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Skycard</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>Skycard</title>
 <link rel="icon" href="icons/web/favicon.ico" sizes="any">
 <link rel="icon" href="icons/web/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZGVmcz48Y2xpcFBhdGggaWQ9ImsiPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMjIiLz48L2NsaXBQYXRoPjwvZGVmcz48ZyBjbGlwLXBhdGg9InVybCgjaykiPjxyZWN0IHg9Ii0xMDAiIHk9Ii0xMDAiIHdpZHRoPSIzMDAiIGhlaWdodD0iMTQ2IiBmaWxsPSIjMmY2ZmI1Ii8+PHJlY3QgeD0iLTEwMCIgeT0iNDYiIHdpZHRoPSIzMDAiIGhlaWdodD0iMjQiIGZpbGw9IiM1YjliZDUiLz48cmVjdCB4PSItMTAwIiB5PSI3MCIgd2lkdGg9IjMwMCIgaGVpZ2h0PSIxMzAiIGZpbGw9IiNmNGMyN2EiLz48cGF0aCBkPSJNMTIgODBRNTAgOCA4OCA3NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtZGFzaGFycmF5PSIwLjEgNy4yIi8+PGNpcmNsZSBjeD0iMzUiIGN5PSI0OSIgcj0iMTAuNSIgZmlsbD0iI2ZkZDM0ZCIvPjxwYXRoIGQ9Ik0wIDEwMFY3OEgxMFY4NkgyMFY3MEgyNlY2MkgzMlY3MEgzOFY4Nkg1MlY4MEg2MlY5MEg3MlY3NEg4NFY4Nkg5M1Y3N0gxMDBWMTAwWiIgZmlsbD0iIzFjM2E2NCIvPjwvZz48L3N2Zz4=" type="image/svg+xml" sizes="any">
@@ -65,16 +65,19 @@ html.phone #w .city-map{flex-basis:88px;height:88px;min-height:88px}html.phone #
 #pw{position:relative;flex:none;width:min(540px,96vw);padding:20px 22px 18px;border-radius:40px;background:linear-gradient(160deg,#1b1b1d,#0b0b0c);color:#f2f2f2;--pm:#8d8d92;--pl:#ffffff22;--pf:#2ea8f040;--gt:#f2f2f2;--gc:#111;box-shadow:0 30px 70px #0006,inset 0 0 0 1px #ffffff14;overflow:hidden;display:none}
 #w #pn>.timeline{justify-content:flex-start;gap:3px;padding:6px;overflow:hidden;color:#153450;background:#e5f0f9;border-radius:18px;--timeline-line:#1671aa;--timeline-pill:#c8e0f2;--timeline-active:#b7d7ee}
 #w.nvd #pn>.timeline{color:#edf5ff;background:#16253b;--timeline-line:#8bd6ff;--timeline-pill:#2e4b69;--timeline-active:#304661}
+#w.nt #pn>.timeline,#w.nt #pn>.gl{color:#edf5ff;background:#16253b}
 .timeline-list{min-height:0;overflow:auto;overscroll-behavior:contain}
-.timeline-grid{display:grid;grid-template-columns:minmax(0,1.3fr) 38px minmax(0,2fr);gap:6px;align-items:center;padding:0 6px}
+.timeline-grid{display:grid;grid-template-columns:minmax(0,1.3fr) 38px minmax(0,2fr) 20px;gap:6px;align-items:center;padding:0 6px}
 .timeline-head{flex:none;font-size:11px}.timeline-head button{justify-self:start;width:32px;font-size:20px;line-height:27px}
 .timeline-city{width:100%;min-height:31px;text-align:left;border-radius:8px;font-size:12px}
 .timeline-city[aria-current=true],.timeline-city:hover{background:var(--timeline-active)}
 .timeline-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .timeline-now{justify-self:center;background:var(--timeline-pill);border-radius:99px;padding:2px 5px;font-variant-numeric:tabular-nums}
+.timeline-remove{justify-self:end;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;color:currentColor;opacity:.6;font-size:18px;line-height:1;cursor:pointer}
+.timeline-remove:hover,.timeline-remove:focus-visible{opacity:1;background:#ffffff22;color:#fff}
 .timeline-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;font-size:10px;font-variant-numeric:tabular-nums}
 .timeline-chart svg{display:block;width:100%;height:14px;overflow:visible;color:var(--timeline-line)}
-#w.sz-s .timeline-grid,html.xs #w .timeline-grid{gap:4px;padding-inline:4px;grid-template-columns:minmax(0,1.3fr) 34px minmax(0,2fr)}
+#w.sz-s .timeline-grid,html.xs #w .timeline-grid{gap:4px;padding-inline:4px;grid-template-columns:minmax(0,1.3fr) 34px minmax(0,2fr) 18px}
 .timeline-chart path{fill:none;stroke:currentColor;stroke-width:1;vector-effect:non-scaling-stroke}.timeline-chart circle{fill:currentColor}
 #w:not(.nvd) .atlas-pin.on span{background:#116aab;color:white}
 #pw.lt{background:linear-gradient(160deg,#fff,#e9edf2);color:#1b1c21;--pm:#6f7580;--pl:#00000018;--pf:#2ea8f033;--gt:#1b1c21;--gc:#fff;box-shadow:0 30px 70px #0002,inset 0 0 0 1px #00000010}
@@ -218,7 +221,8 @@ html.mobile-web .mobile-viewport-edge{display:block;position:fixed;inset-inline:
 #update-prompt button{padding:9px 16px;border-radius:99px;background:#278fe0;color:#fff;font-weight:500}#update-prompt button:disabled{opacity:.55}
 /* Phone layouts stay portrait. Browsers that cannot lock orientation get a themed prompt. */
 @media (orientation:landscape){
-  html.portrait-device body>*{display:none!important}
+  /* Keep the layout in place while the orientation changes; removing nodes causes a visible resize flicker. */
+  html.portrait-device body>*{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
   html.portrait-device body::before{content:'Rotate your device to portrait';visibility:visible;position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:24px;background:linear-gradient(145deg,var(--mobile-sky-top,#263b55),var(--mobile-sky-bottom,#17212f));color:#fff;font:500 16px/1.4 Poppins,-apple-system,"Segoe UI",system-ui,sans-serif;text-align:center}
 }
 html:not(.tauri) #w .st>div:has([data-k="skin"]),html:not(.tauri) #w .st>div:has([data-k="look"]){display:none}
@@ -234,11 +238,11 @@ html.phone #w .nv{margin-top:0}
 html.phone #pw{width:100%;min-height:100dvh;border-radius:0;box-shadow:none}
 html.phone #w,html.phone #pw{--phone-pad:18px;padding:max(var(--phone-pad),env(safe-area-inset-top)) max(var(--phone-pad),env(safe-area-inset-right)) max(var(--phone-pad),env(safe-area-inset-bottom)) max(var(--phone-pad),env(safe-area-inset-left))}
 /* iPhone Home Screen apps can blur below the status-bar safe area. */
-html.ios-home-screen{--home-screen-header-inset:calc(env(safe-area-inset-top,0px) + 36px)}
+html.ios-home-screen{--home-screen-header-inset:calc(env(safe-area-inset-top,0px) + 48px)}
 html.ios-home-screen #w,html.ios-home-screen #pw{padding-top:calc(var(--phone-pad) + var(--home-screen-header-inset))}
 html.ios-home-screen #w #hero{top:calc(21px + var(--home-screen-header-inset))}
 html.phone .st{align-content:start}
-html.phone #pn>.gl{justify-content:space-between!important}
+html.phone #pn>.gl{justify-content:flex-start!important}
 @media (min-height:760px){html.phone .vb{height:46px}html.phone .dk{padding-top:12px}html.phone .hs2{margin:4px 0}}
 
 /* Android WebView re-rasterises every backdrop blur on each repaint (flicker): use plain translucent glass there. */
@@ -395,11 +399,12 @@ const cityTimeline=()=>{
     const points=values.map((value,i)=>Number.isFinite(value)?[12.5+i*25,13-(value-low)/Math.max(3,high-low)*8]:null);
     const lines=points.map((point,i)=>point&&points[i-1]?`<path d="M${points[i-1].join(' ')}L${point.join(' ')}"/>`:'').join('');
     const dots=points.map(point=>point?`<circle cx="${point[0]}" cy="${point[1]}" r="1.4"/>`:'').join('');
-    return `<button class="timeline-grid timeline-city" data-c=${index} aria-current="${city===selected}">
+    const canRemove=S.add.filter(id=>id!==autoCity).length>1&&id!==autoCity;
+    return `<div class="timeline-grid timeline-city" data-c=${index} role="button" tabindex="0" aria-current="${city===selected}">
       <span class="timeline-name">${htmlText(city.n)}</span><span class="timeline-now">${T(city.t)}°</span>
       <span class="timeline-chart"><span class="timeline-values">${values.map(value=>`<span>${Number.isFinite(value)?T(value)+'°':'–'}</span>`).join('')}</span>
-      <svg viewBox="0 0 100 17" preserveAspectRatio="none" aria-hidden="true">${lines}${dots}</svg></span>
-    </button>`;
+      <svg viewBox="0 0 100 17" preserveAspectRatio="none" aria-hidden="true">${lines}${dots}</svg></span>${canRemove?`<span class="timeline-remove" data-rm=${index} role="button" tabindex="0" aria-label="Remove ${htmlText(city.n)}">−</span>`:''}
+    </div>`;
   }).join('');
   return `<div class="gl timeline"><div class="timeline-grid timeline-head" title="Times shown in ${htmlText(selected.n)} local time">
     <button data-atlas-search aria-label="Search cities">⌕</button><span class="timeline-now">Now</span>
@@ -626,7 +631,16 @@ else if(a=='day')RV.h=Math.min(RV.d.RG.H-1,+v*24+RV.h%24);else if(a=='hr')RV.h=+
 else if(a=='home'){RV.z=1;RV.cx=RV.cy=0;rClamp()}
 else if(a=='play'){if(RPLAY)rStop();else{b.textContent='❚❚';RPLAY=setInterval(()=>{const g=RV.d.RG;RV.h+=S.rs||1;if(RV.h>=g.H)RV.h=rNow(RV.d);rUi()},600)}return}
 rUi()});
+let radarGeoAt=0;
+function syncRadarLocation(d){
+  if(!CAP||!navigator.geolocation||Date.now()-radarGeoAt<300000)return;
+  navigator.geolocation.getCurrentPosition(p=>{
+    if(!Number.isFinite(p.coords.latitude)||!Number.isFinite(p.coords.longitude))return;
+    radarGeoAt=Date.now();d.lat=p.coords.latitude;d.lon=p.coords.longitude;d.RG=null;d.rfail=0;rKey='';R();
+  },()=>{radarGeoAt=Date.now()},{enableHighAccuracy:true,timeout:8000,maximumAge:60000});
+}
 function rdR(d){const rd=$('#rd');rd.classList.toggle('on',S.v==4);if(S.v!=4){rtok++;rKey='';rStop();return}
+syncRadarLocation(d);
 if(!LY[S.rl])S.rl='rain';if(!S.rs)S.rs=1;loadRadar(d);
 const key=[d.n,d.RG?d.RG.at:0,d.rbusy?1:0,d.rfail?1:0,S.sz,S.u,S.w].join();if(key==rKey)return;rKey=key;rStop();const my=++rtok;RV.tok=my;
 if(!d.RG){rd.innerHTML=`<div class=rmap><div class=rmsg>${d.rbusy?'Loading forecast…':'Radar needs an internet connection'}${d.rbusy?'':'<button data-rx=retry>Retry</button>'}</div></div>`;return}
@@ -1337,6 +1351,7 @@ html.mobile-web #rd .rat{color:#fff;text-shadow:0 1px 3px #000;background:#14253
 /* Android keeps foreground panels independent of the home view. */
 html.cap.phone #w{--android-panel:#edf4fb}
 html.cap.phone #w.nvd{--android-panel:#222c40}
+html.cap.phone #w.nvd #pn>.gl,html.cap.phone #w.nt #pn>.gl{background:#222c40;color:#edf5ff}
 html.cap.phone #w:has(>#sh.on,>#rd.on)>:is(.mid,.pn,#hero),
 html.cap.phone #w:has(>#rr.on)>:is(.top,.mid,.pn,.nv,#hero,#sh,#rd){
   visibility:hidden
@@ -1725,6 +1740,15 @@ let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{rKey
 /* Lock the web app to portrait where the browser allows it (installed or fullscreen on Android). iOS Safari cannot lock, so the rotate prompt stays there. */
 const lockPortrait=()=>{if(TAURI||CAP)return;try{const o=screen.orientation;o&&o.lock&&o.lock('portrait').catch(()=>{})}catch(e){}};
 lockPortrait();
+/* Prevent browser pinch, double-tap, and Ctrl/Cmd-wheel zoom in the mobile shell. */
+if(phone()){
+  document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+  document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
+  document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});
+  document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+  let lastTap=0;
+  document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTap<320)e.preventDefault();lastTap=now},{passive:false});
+}
 document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)lockPortrait()});
 if(!TAURI&&!CAP&&document.fullscreenEnabled&&typeof de.requestFullscreen==='function'&&
   !navigator.standalone&&!matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches){
