@@ -1431,16 +1431,8 @@ html.xs .rcard{left:8px;right:8px;padding:12px}
 .rcard>.sg{flex:none}.rcard>.sg button{padding:4px;font-size:11.5px}
 #rq{flex:none;font:inherit;font-size:12px;padding:7px 12px;border-radius:12px;border:1px solid #8884;background:#8881;color:inherit;outline:0;-webkit-user-select:text;user-select:text}
 #rlist{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}#rlist::-webkit-scrollbar{display:none}
-.radio-youtube-toggle,.radio-youtube form button,.radio-youtube a{padding:6px 9px;border-radius:99px;background:#8882;color:inherit;font-size:11px;white-space:nowrap}
 #w.pv #pn>.gl{transition:none}
 .rh>div{min-width:0}.rh span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.radio-youtube{min-height:0;flex:0 1 auto;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
-.radio-youtube::-webkit-scrollbar{display:none}
-.radio-youtube form{display:flex;gap:6px}
-.radio-youtube input{flex:1;min-width:0;font:inherit;font-size:16px;padding:6px 9px;border:1px solid #8885;border-radius:99px;background:#8881;color:inherit;user-select:text}
-.radio-youtube form button{background:var(--sky);color:white}
-.radio-youtube a{display:inline-block;margin-top:5px}
-.radio-youtube [role=status]{font-size:11px}
 .rrw{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid #8882;cursor:pointer}.rrw i{flex:none;width:30px;height:30px;border-radius:50%;background:#8882;display:grid;place-items:center;font-style:normal;font-size:11px}.rrw.on i{background:var(--sky);color:#fff}.rrw>div{min-width:0;flex:1}.rrw b{display:block;font-size:13px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rrw.on b{font-weight:500}.rrw span{font-size:10.5px;opacity:.6}
 .rmsg2{padding:18px 8px;text-align:center;font-size:12px;opacity:.75}.rmsg2 button{margin-top:8px;padding:6px 16px;border-radius:99px;background:var(--sky);color:#fff}
 #rnow{flex:none}.rnp{display:flex;align-items:center;gap:10px;background:#8881;border-radius:18px;padding:8px 10px}.rnp>div{flex:1;min-width:0}.rnp b{display:block;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rnp span{font-size:10.5px;opacity:.65}.rnp>button{flex:none;width:36px;height:36px;border-radius:50%;background:var(--sky);color:#fff;font-size:12px}.rnp input{width:56px;flex:none;accent-color:#2ea8f0}.rnh{font-size:11px;opacity:.6;text-align:center;padding:8px}
@@ -1659,15 +1651,7 @@ async function fetchList(d,radius){
   }).slice(0,60);
 }
 function build(d){
-  const youtube = rr.querySelector('.radio-youtube');
-  rr.innerHTML=`<div class="rcard gl" role=dialog aria-label="Local radio"><div class=rh><div><b><svg viewBox="0 0 24 24">${ICO}</svg>Radio</b><span>Stations near ${esc(d.n)}</span></div><button class=radio-youtube-toggle type=button aria-controls=radio-youtube aria-expanded="${youtube ? !youtube.hidden : false}">YouTube link</button><button class=rx data-rdx=1 aria-label=Close>✕</button></div><div class=sg>${[25,100,300].map(v=>`<button data-rdr=${v} class="${L.rad==v?'on':''}">${v} km</button>`).join('')}</div><input id=rq placeholder="Filter stations" autocomplete=off><div id=rlist></div><div id=rnow></div></div>`;
-  const header = rr.querySelector('.rh');
-  if (youtube) header.after(youtube);
-  else header.insertAdjacentHTML('afterend', `<section class="radio-youtube" id="radio-youtube" hidden>
-    <form><input type="url" aria-label="YouTube video or playlist URL" placeholder="Paste video or playlist URL" autocomplete="off" required><button>Load</button></form>
-    <div role="status"></div>
-    <a hidden target="_blank" rel="noopener noreferrer">Open in YouTube</a>
-  </section>`);
+  rr.innerHTML=`<div class="rcard gl" role=dialog aria-label="Local radio"><div class=rh><div><b><svg viewBox="0 0 24 24">${ICO}</svg>Radio</b><span>Stations near ${esc(d.n)}</span></div><button class=rx data-rdx=1 aria-label=Close>✕</button></div><div class=sg>${[25,100,300].map(v=>`<button data-rdr=${v} class="${L.rad==v?'on':''}">${v} km</button>`).join('')}</div><input id=rq placeholder="Filter stations" autocomplete=off><div id=rlist></div><div id=rnow></div></div>`;
   $('#rq').value=L.q;
 
   fillNow()}
@@ -1706,45 +1690,9 @@ async function load(force){const d=cd(),k=ck();L.key=k;L.q='';build(d);const m=M
   L.list=[];L.err=0;L.busy=1;restoreStation(d);upd();
   try{const list=await fetchList(d,L.rad);MEM[k]={at:Date.now(),list};if(L.key===k)L.list=list}catch(e){if(L.key===k)L.err=1}
   if(L.key!==k)return;L.busy=0;restoreStation(d);upd()}
-function youtubeSource(value){
-  let url;
-  try { url = new URL(value.trim()); } catch { return null; }
-  const host = url.hostname.toLowerCase();
-  if (url.protocol !== 'https:' || !['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','youtu.be'].includes(host)) return null;
-  const [, path, id] = url.pathname.split('/');
-  const video = host === 'youtu.be' ? path : ['live','shorts','embed'].includes(path) ? id : url.searchParams.get('v');
-  const playlist = url.searchParams.get('list');
-  if (playlist && /^[\w-]{2,128}$/.test(playlist)) return {
-    link:'https://www.youtube.com/playlist?list='+playlist
-  };
-  if (video && /^[\w-]{11}$/.test(video)) return {
-    link:'https://www.youtube.com/watch?v='+video
-  };
-  return null;
-}
-rr.addEventListener('submit',event=>{
-  if(!event.target.closest('.radio-youtube'))return;
-  event.preventDefault();
-  const input=event.target.querySelector('input');
-  const source=youtubeSource(input.value);
-  const status=rr.querySelector('.radio-youtube [role=status]');
-  if(!source){status.textContent='Enter a YouTube video or playlist link.';return}
-  input.blur();
-  status.textContent=tr('Play this link in YouTube.','Bu bağlantıyı YouTube’da oynat.');
-  const link=rr.querySelector('.radio-youtube a');
-  link.href=source.link;
-  link.hidden=false;
-});
 const open=()=>{L.open=1;rr.classList.add('on');if(L.key!==ck()||!$('#rq'))load()},close=()=>{L.open=0;rr.querySelector(':focus')?.blur();rr.classList.remove('on')};
 $('#rbtn').addEventListener('click',e=>{e.stopPropagation();open()});
 rr.addEventListener('click',e=>{if(e.target===rr){close();return}
-  const youtubeToggle=e.target.closest('.radio-youtube-toggle');
-  if(youtubeToggle){
-    const panel=rr.querySelector('.radio-youtube');
-    panel.hidden=!panel.hidden;
-    youtubeToggle.setAttribute('aria-expanded',String(!panel.hidden));
-    return;
-  }
   const t=e.target.closest('[data-rdo],[data-rdt],[data-rdr],[data-rdre],[data-rdx]');if(!t)return;
   if(t.dataset.rdx!=null)close();
   else if(t.dataset.rdo!=null){const s=L.list[+t.dataset.rdo];if(s)L.cur&&L.cur.id==s.id&&(L.pl||L.wait)?toggle():go(s)}
