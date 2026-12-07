@@ -256,6 +256,8 @@ html.phone #w,html.phone #pw{--phone-pad:18px;padding:max(var(--phone-pad),env(s
 html.ios-home-screen{--home-screen-header-inset:calc(env(safe-area-inset-top,0px) + 48px)}
 html.ios-home-screen #w,html.ios-home-screen #pw{padding-top:calc(var(--phone-pad) + var(--home-screen-header-inset))}
 html.ios-home-screen #w #hero{top:calc(21px + var(--home-screen-header-inset))}
+html.ios-home-screen #w>.top{z-index:5;isolation:isolate;transform:translateZ(0)}
+html.ios-home-screen #w .top #loc{transform:translateY(-2px);filter:none;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
 html.phone .st{align-content:start}
 html.phone #pn>.gl{justify-content:flex-start!important}
 @media (min-height:760px){html.phone .vb{height:46px}html.phone .dk{padding-top:12px}html.phone .hs2{margin:4px 0}}
@@ -650,7 +652,7 @@ else if(a=='play'){if(RPLAY)rStop();else{b.textContent='❚❚';RPLAY=setInterva
 rUi()});
 let radarGeoAt=0;
 function syncRadarLocation(d){
-  if(!CAP||!navigator.geolocation||Date.now()-radarGeoAt<300000)return;
+  if(!navigator.geolocation||Date.now()-radarGeoAt<300000)return;
   navigator.geolocation.getCurrentPosition(p=>{
     if(!Number.isFinite(p.coords.latitude)||!Number.isFinite(p.coords.longitude))return;
     radarGeoAt=Date.now();d.lat=p.coords.latitude;d.lon=p.coords.longitude;d.RG=null;d.rfail=0;rKey='';R();
