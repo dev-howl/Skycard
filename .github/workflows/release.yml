@@ -42,18 +42,19 @@ jobs:
       - name: Name release assets
         if: github.ref_type == 'tag'
         run: |
+          VERSION="${GITHUB_REF_NAME#v}"
           bundle=src-tauri/target/universal-apple-darwin/release/bundle
-          cp "$bundle"/dmg/Skycard-0.1.7-macOS-universal.dmg .
-          cp "$bundle"/macos/*.app.tar.gz "Skycard-0.1.7-macOS-universal.app.tar.gz"
-          cp "$bundle"/macos/*.app.tar.gz.sig "Skycard-0.1.7-macOS-universal.app.tar.gz.sig"
+          cp "$bundle"/dmg/Skycard-$VERSION-macOS-universal.dmg .
+          cp "$bundle"/macos/*.app.tar.gz "Skycard-$VERSION-macOS-universal.app.tar.gz"
+          cp "$bundle"/macos/*.app.tar.gz.sig "Skycard-$VERSION-macOS-universal.app.tar.gz.sig"
       - uses: actions/upload-artifact@v4
         if: github.ref_type == 'tag'
         with:
           name: skycard-macos
           path: |
-            Skycard-0.1.7-macOS-universal.dmg
-            Skycard-0.1.7-macOS-universal.app.tar.gz
-            Skycard-0.1.7-macOS-universal.app.tar.gz.sig
+            Skycard-*-macOS-universal.dmg
+            Skycard-*-macOS-universal.app.tar.gz
+            Skycard-*-macOS-universal.app.tar.gz.sig
           if-no-files-found: error
 
   windows:
@@ -76,18 +77,19 @@ jobs:
       - name: Name release assets
         shell: pwsh
         run: |
+          $version = $env:GITHUB_REF_NAME -replace '^v',''
           $exe = Get-ChildItem src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe | Select-Object -First 1
           if (!$exe) { throw 'Tauri did not create the NSIS installer' }
           $sig = "$($exe.FullName).sig"
           if (!(Test-Path $sig)) { throw 'Tauri did not create the signed updater signature (.exe.sig)' }
-          Copy-Item $exe.FullName Skycard-0.1.7-Windows-x64.exe
-          Copy-Item $sig Skycard-0.1.7-Windows-x64.exe.sig
+          Copy-Item $exe.FullName "Skycard-$version-Windows-x64.exe"
+          Copy-Item $sig "Skycard-$version-Windows-x64.exe.sig"
       - uses: actions/upload-artifact@v4
         with:
           name: skycard-windows
           path: |
-            Skycard-0.1.7-Windows-x64.exe
-            Skycard-0.1.7-Windows-x64.exe.sig
+            Skycard-*-Windows-x64.exe
+            Skycard-*-Windows-x64.exe.sig
           if-no-files-found: error
 
   android:
@@ -114,11 +116,11 @@ jobs:
         run: bash -euc 'for attempt in 1 2 3; do ./gradlew assembleDebug && break; if [ "$attempt" -eq 3 ]; then exit 1; fi; sleep "$((30 * attempt))"; done'
         working-directory: android
       - name: Name release asset
-        run: cp android/app/build/outputs/apk/debug/*.apk Skycard-0.1.7-Android.apk
+        run: cp android/app/build/outputs/apk/debug/*.apk Skycard-${GITHUB_REF_NAME#v}-Android.apk
       - uses: actions/upload-artifact@v4
         with:
           name: skycard-android
-          path: Skycard-0.1.7-Android.apk
+          path: Skycard-*-Android.apk
           if-no-files-found: error
 
   web:
@@ -133,11 +135,11 @@ jobs:
       - run: npm ci
       - run: npm run check
       - name: Package web app
-        run: cd web && zip -r ../Skycard-0.1.7-web.zip .
+        run: cd web && zip -r ../Skycard-${GITHUB_REF_NAME#v}-web.zip .
       - uses: actions/upload-artifact@v4
         with:
           name: skycard-web
-          path: Skycard-0.1.7-web.zip
+          path: Skycard-*-web.zip
           if-no-files-found: error
   release:
     runs-on: ubuntu-latest
@@ -177,6 +179,6 @@ jobs:
         run: cd release-assets && sha256sum latest.json >> SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
         with:
-          name: Skycard 0.1.7
+          name: Skycard ${{ github.ref_name }}
           generate_release_notes: true
           files: release-assets/*
