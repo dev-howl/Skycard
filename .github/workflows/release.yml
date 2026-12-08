@@ -44,7 +44,10 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           bundle=src-tauri/target/universal-apple-darwin/release/bundle
-          cp "$bundle"/dmg/Skycard-$VERSION-macOS-universal.dmg .
+          # Tauri's DMG filename varies by bundle metadata; normalize whichever DMG was generated.
+          dmg=$(find "$bundle/dmg" -maxdepth 1 -type f -name '*.dmg' -print -quit)
+          test -n "$dmg"
+          cp "$dmg" "Skycard-$VERSION-macOS-universal.dmg"
           cp "$bundle"/macos/*.app.tar.gz "Skycard-$VERSION-macOS-universal.app.tar.gz"
           cp "$bundle"/macos/*.app.tar.gz.sig "Skycard-$VERSION-macOS-universal.app.tar.gz.sig"
       - uses: actions/upload-artifact@v4
