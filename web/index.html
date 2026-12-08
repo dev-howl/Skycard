@@ -199,6 +199,19 @@ html.tauri #w.sz-s.settings-open :is(.pn,.gl,.st)::-webkit-scrollbar{display:non
 html.tauri #mb,html.phone #mb{display:none!important}
 html.tauri,html.tauri body{background:transparent;padding:0;overflow:hidden}
 html.tauri body{justify-content:flex-start;gap:0}
+#win-widget{display:none}
+html.widget-mode body>:not(#win-widget){visibility:hidden!important;pointer-events:none!important;position:absolute!important}
+html.widget-mode #win-widget{display:grid;position:relative;isolation:isolate;overflow:hidden;width:192px;height:176px;border-radius:24px;padding:33px 15px 28px;color:white;grid-template-columns:minmax(0,1fr);align-items:center;background:var(--widget-sky);user-select:none}
+html.widget-mode #win-widget[data-size="m"]{width:380px;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:12px}
+.win-widget-scene{position:absolute;inset:auto 0 0;height:59px;z-index:-1;pointer-events:none}
+.win-widget-scene svg{width:100%;height:100%;display:block}
+.win-widget-horizon{position:absolute;top:7px;left:15%;width:70%;height:30px;pointer-events:none}
+.win-widget-current{display:grid;justify-items:start;gap:3px;min-width:0}
+.win-widget-current b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.win-widget-temp{display:flex;align-items:center;gap:7px;font-size:38px;line-height:1.05}
+.win-widget-current small,.win-widget-hours time{color:#fff;opacity:.85}
+.win-widget-hours{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-left:1px solid #fff5;padding-left:8px}
+.win-widget-hours span{display:grid;justify-items:center;gap:4px;font-size:11px}
 html.tauri body #w{width:400px;box-shadow:none;transition:none}
 html.tauri body #w.sz-s{width:320px}
 html.tauri body #pw{width:540px;box-shadow:none;overflow:visible}
@@ -439,7 +452,8 @@ let autoCity=null;
 const S={ci:0,lock:0,v:0,u:'C',w:'kmh',tod:11.35,add:[0,2,3,4,7,8,1],login:1,mb:1,fx:'auto',fm:'h',dy:0,rl:'rain',rp:1,sz:'l',skin:'sky',look:'auto',pst:0,pho:1,phs:'f',lang:'en'};
 const htmlText=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const cd=()=>C[S.add[S.ci]],T=c=>Math.round(S.u=='C'?c:c*1.8+32),Wd=v=>S.w=='kmh'?Math.round(v)+' km/h':S.w=='mph'?Math.round(v*.621)+' mph':(v/3.6).toFixed(1)+' m/s';
-Object.assign(S,{startup:'last',effects:'system',clock:'system',radarZoom:'close',pillSize:'l',lang:'en'});
+Object.assign(S,{startup:'last',effects:'system',clock:'system',radarZoom:'close',pillSize:'l',lang:'en',desktopWidget:'s'});
+const windowsDesktop=!!window.__TAURI__&&/Windows/i.test(navigator.userAgent);
 const clockFormatter=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',timeZone:'UTC'});
 const f12=h=>{
   h=((h%24)+24)%24;
@@ -461,7 +475,7 @@ const extraSettings=()=>[
   ['Clock','clock',[['system','System'],['12','12h'],['24','24h']]],
   ['Effects','effects',[['system','System'],['on','On'],['off','Off']]],
   ['Radar zoom','radarZoom',[['close','Close-up'],['regional','Regional']]]
-].map(([label,key,options])=>`<div class="extra-setting">${tr(label,settingTR[label]||label)}${seg(key,options)}</div>`).join('');
+].map(([label,key,options])=>`<div class="extra-setting">${tr(label,settingTR[label]||label)}${seg(key,options)}</div>`).join('')+(windowsDesktop?`<div class="extra-setting">${tr('Desktop widget','Masaüstü bileşeni')}${seg('desktopWidget',[['s','Small'],['m','Medium'],['off','Off']])}</div>`:'');
 const cityTimeline=()=>{
   const selected=cd(), hour=Math.floor(chour(selected)), steps=[3,6,9,12];
   if(selected.locationPlaceholder)return `<div class="gl"><button data-atlas-search>${tr('Use my location or add a city','Konumumu kullan veya şehir ekle')}</button></div>`;
@@ -1300,7 +1314,7 @@ const FORMER_STARTER_CITIES=[
   {n:'Los Angeles',k:'USA',lat:34.05,lon:-118.24,tz:'America/Los_Angeles'}
 ];
 /* persistence: settings, city list, last data snapshot (instant + offline start) */
-const KEYS=['u','w','sz','skin','look','lock','login','mb','fx','fm','rl','rp','startup','effects','clock','radarZoom','pillSize','lang'],SNAP=['code','t','f','c','cl','w','gu','wd','aqi','sr','ss','off','tz','day0','H','D','at'];
+const KEYS=['u','w','sz','skin','look','lock','login','mb','fx','fm','rl','rp','startup','effects','clock','radarZoom','pillSize','lang','desktopWidget'],SNAP=['code','t','f','c','cl','w','gu','wd','aqi','sr','ss','off','tz','day0','H','D','at'];
 let startAtDevice=true;
 function wxSave(){
   try{
@@ -1880,11 +1894,13 @@ const mac=TAURI&&/Macintosh/.test(navigator.userAgent);
 de.classList.toggle('mac-desktop',mac);
 let lastSize='',lastWidget='',resizeTimer=0;
 function syncDesktopSize(){
+  if(de.classList.contains('widget-mode'))return;
   clearTimeout(resizeTimer);
   resizeTimer=setTimeout(syncDesktopSizeNow,80);
 }
 function revealPillSettings(){de.classList.remove('pill-settings-transition')}
 function syncDesktopSizeNow(){
+  if(de.classList.contains('widget-mode'))return;
   const pill=S.skin==='pill',widget=document.getElementById(pill?'pw':'w');
   const header=pill?widget:widget.querySelector('.top');
   if(close.parentNode!==header)header.append(close);
@@ -1922,6 +1938,107 @@ if(close){
   });
 }
 if(TAURI)addEventListener('contextmenu',event=>event.preventDefault(),true);
+if(windowsDesktop){
+  const widget=document.createElement('div');
+  widget.id='win-widget';
+  widget.tabIndex=0;
+  widget.setAttribute('role','button');
+  document.body.append(widget);
+  const {LogicalSize,PhysicalPosition}=window.__TAURI__.dpi;
+  const eventApi=window.__TAURI__.event;
+  let mainPosition, switching=Promise.resolve();
+  const readPosition=key=>{
+    try{
+      const position=JSON.parse(localStorage.getItem(key));
+      if(Number.isFinite(position?.x)&&Number.isFinite(position?.y))return new PhysicalPosition(position.x,position.y);
+    }catch{}
+  };
+  const savePosition=(key,position)=>{
+    try{localStorage.setItem(key,JSON.stringify({x:position.x,y:position.y}))}catch{}
+  };
+  const previousMain=readPosition('skycard-widget-return-position');
+  if(previousMain)desktopWindow.setPosition(previousMain).then(()=>{
+    localStorage.removeItem('skycard-widget-return-position');
+  }).catch(()=>{});
+  desktopWindow.onMoved(({payload})=>{
+    if(de.classList.contains('widget-mode'))savePosition('skycard-widget-position',payload);
+  }).catch(()=>{});
+
+  const renderWidget=()=>{
+    const d=cd(), phase=sun(d), palette=skyPalette(phase), today=DAY(d,1)[0];
+    const art=cityArtwork(d);
+    widget.dataset.size=S.desktopWidget;
+    widget.style.setProperty('--widget-sky',`linear-gradient(180deg,${palette.top},${palette.middle})`);
+    widget.setAttribute('aria-label',tr('Restore Skycard','Skycard penceresini geri yükle'));
+    const hours=S.desktopWidget==='m'?[1,2,3,4].map(offset=>{
+      const hour=(Math.floor(S.tod)+offset)%24;
+      return `<span><time>${f24(hour)}</time>${ic(kd(d,hour).k,hour<d.sr||hour>=d.ss,16)}<b>${T(tpf(d,hour))}°</b></span>`;
+    }).join(''):'';
+    put(widget,`<div class="win-widget-scene" aria-hidden="true"><svg viewBox="-40 76 480 216" preserveAspectRatio="xMidYMax slice" style="--city-detail:${art.detail}">${art.skyline}</svg></div>
+      <svg class="win-widget-horizon" viewBox="0 0 160 34" aria-hidden="true">
+        <path d="M3 29Q80 -8 157 29" fill="none" stroke="#fff9" stroke-dasharray="2 4"/>
+        ${phase.day?'<circle cx="80" cy="11" r="6" fill="#ffe27a"/>':'<path d="M81 4a7 7 0 1 0 6 10A7 7 0 0 1 81 4Z" fill="#edf5ff"/>'}
+      </svg>
+      <div class="win-widget-current"><b>${htmlText(locationName(d))}</b><div class="win-widget-temp">${T(d.t)}° ${ic(kd(d,S.tod).k,!phase.day,25)}</div><small>↑ ${T(today.hi)}° &nbsp; ↓ ${T(today.lo)}°</small></div>
+      ${hours?`<div class="win-widget-hours">${hours}</div>`:''}`);
+  };
+  const queue=operation=>{
+    switching=switching.then(operation).catch(error=>console.warn('Skycard window mode',error));
+  };
+  const restore=()=>queue(async()=>{
+    if(!de.classList.contains('widget-mode'))return;
+    savePosition('skycard-widget-position',await desktopWindow.outerPosition());
+    de.classList.remove('widget-mode');
+    await desktopWindow.setSkipTaskbar(false);
+    lastSize='';
+    firstDesktopSize=true;
+    syncDesktopSizeNow();
+    await desktopResize;
+    if(mainPosition)await desktopWindow.setPosition(mainPosition);
+    try{localStorage.removeItem('skycard-widget-return-position')}catch{}
+    R();
+  });
+  eventApi.listen('skycard-close-to-widget',()=>queue(async()=>{
+    if(S.desktopWidget==='off'||de.classList.contains('widget-mode')){
+      await desktopWindow.hide();
+      return;
+    }
+    clearTimeout(resizeTimer);
+    await desktopResize;
+    mainPosition=await desktopWindow.outerPosition();
+    savePosition('skycard-widget-return-position',mainPosition);
+    renderWidget();
+    de.classList.add('widget-mode');
+    try{
+      await desktopWindow.setSize(new LogicalSize(widget.offsetWidth,widget.offsetHeight));
+      const saved=readPosition('skycard-widget-position');
+      if(saved)await desktopWindow.setPosition(saved);
+      await desktopWindow.setSkipTaskbar(true);
+    }catch(error){
+      de.classList.remove('widget-mode');
+      lastSize='';
+      syncDesktopSize();
+      throw error;
+    }
+  }));
+  eventApi.listen('skycard-restore',restore);
+  widget.addEventListener('dblclick',restore);
+  widget.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();restore()}});
+  widget.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;
+    const x=e.clientX,y=e.clientY;
+    widget.setPointerCapture(e.pointerId);
+    const move=event=>{
+      if(Math.hypot(event.clientX-x,event.clientY-y)<5)return;
+      widget.removeEventListener('pointermove',move);
+      desktopWindow.startDragging().catch(()=>{});
+    };
+    widget.addEventListener('pointermove',move);
+    widget.addEventListener('lostpointercapture',()=>widget.removeEventListener('pointermove',move),{once:true});
+  });
+  const renderMain=R;
+  R=function(){renderMain();if(de.classList.contains('widget-mode'))renderWidget()};
+}
 function shareWidget(invoke,city){
   if(!mac||!Number.isFinite(city.lat)||!Number.isFinite(city.lon))return;
   const day=sun(city).day, key=JSON.stringify([city.n,city.lat,city.lon,S.u,day]);

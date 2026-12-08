@@ -51,6 +51,8 @@ fn show_main(app: &AppHandle) {
         let _ = window.show();
         let _ = window.unminimize();
         let _ = window.set_focus();
+        #[cfg(target_os = "windows")]
+        let _ = window.emit("skycard-restore", ());
     }
 }
 
@@ -117,6 +119,9 @@ fn main() {
             if let WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
                 let _ = window.app_handle().save_window_state(StateFlags::POSITION);
+                #[cfg(target_os = "windows")]
+                let _ = window.emit("skycard-close-to-widget", ());
+                #[cfg(not(target_os = "windows"))]
                 let _ = window.hide();
                 #[cfg(target_os = "macos")]
                 if window.label() == "main" {
