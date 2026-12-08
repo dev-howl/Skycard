@@ -538,13 +538,15 @@ if(t){if(t.dataset.pg!=null){S.pst=S.pst?0:1;if(S.skin==='pill'){if(S.pst)docume
 document.addEventListener('click',e=>{if(e.target.closest('[data-atlas-search]'))op()});
 $('#tod').oninput=e=>{S.tod=+e.target.value;S.now=0;R()};
 const placeText=value=>String(value||'').toLowerCase().replace(/ı/g,'i').normalize('NFD').replace(/\p{M}/gu,'');
-let hl=0;const L=()=>{const q=placeText($('#q').value).trim(),terms=q.split(/[\s,]+/).filter(Boolean);
+let hl=null;const L=()=>{const q=placeText($('#q').value).trim(),terms=q.split(/[\s,]+/).filter(Boolean);
 const r=(q?C.map((c,i)=>[c,i]):S.add.map(i=>[C[i],i])).filter(([c,i])=>{
   if(i===autoCity||c.locationPlaceholder)return false;
   if(!q)return true;
   const label=placeText(c.n+' '+c.k);
   return c.show||((!c.g||S.add.includes(i))&&terms.every(term=>label.includes(term)));
-});hl=Math.min(hl,Math.max(0,r.length-1));
+});
+if(hl===null)hl=q?0:r.findIndex(([,id])=>id===S.add[S.ci]);
+hl=Math.min(hl,r.length-1);
 $('#ls').innerHTML=(q?'':'<div class=loc1 data-loc=1><svg width=14 height=14 viewBox="0 0 24 24" fill=currentColor><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>'+tr('Use my location','Konumumu kullan')+'</div>')+r.map(([c,i],j)=>`<div class="it ${j==hl?'hl':''}" data-p=${i}><div class=ci><b>${htmlText(c.n)}</b><small>${htmlText(c.k)}</small></div>${S.add.includes(i)?`<div class=ct>${ic(kd(c,S.tod).k,(()=>{const h=chour(c);return h<c.sr||h>c.ss})(),20)}${T(c.t)}°</div>`:'<div class=ca>+ '+tr('Add','Ekle')+'</div>'}</div>`).join('')};
 const closeCityPicker=()=>{
   $('#q').blur();
@@ -553,7 +555,8 @@ const closeCityPicker=()=>{
 const pick=i=>{const chosen=C[i],key=placeText(chosen.n),existing=S.add.find(id=>{const c=C[id];return c&&!c.locationPlaceholder&&placeText(c.n)===key});closeCityPicker();if(existing!=null){S.ci=S.add.indexOf(existing);toast(`${chosen.n} is already added`);R();ensure(C[existing]);return}if(!S.add.includes(i))S.add.push(i);S.add=S.add.filter(id=>!C[id].locationPlaceholder);S.ci=S.add.indexOf(i);R();ensure(C[i])};
 const op=()=>{
   $('#q').placeholder=tr('Search or add a city…','Şehir ara veya ekle…');
-  PAL.classList.add('on');$('#q').value='';hl=0;L();
+  PAL.classList.add('on');$('#q').value='';hl=null;L();
+  $('#ls .it.hl')?.scrollIntoView({block:'nearest'});
   if(!document.documentElement.classList.contains('mobile-web'))$('#q').focus({preventScroll:true});
 };
 $('#add').onclick=op;$('#loc').onclick=op;$('#q').oninput=L;
@@ -562,7 +565,7 @@ $('#ls').onclick=e=>{const t=e.target.closest('[data-p]');t&&pick(+t.dataset.p)}
 $('#pal').onclick=e=>{if(e.target.id=='pal')closeCityPicker()};
 addEventListener('keydown',e=>{const on=$('#pal').classList.contains('on');
 if((e.metaKey||e.ctrlKey)&&e.key=='k'){e.preventDefault();op()}else if(e.key=='Escape'&&on)closeCityPicker();
-else if(on){const n=$('#ls').querySelectorAll('[data-p]').length;if(e.key=='ArrowDown'){hl=(hl+1)%n;L();e.preventDefault()}if(e.key=='ArrowUp'){hl=(hl+n-1)%n;L();e.preventDefault()}if(e.key=='Enter'){const t=$('#ls').querySelectorAll('[data-p]')[hl];t&&pick(+t.dataset.p)}}
+else if(on){const n=$('#ls').querySelectorAll('[data-p]').length;if(!n)return;if(e.key=='ArrowDown'){hl=(hl+1)%n;L();e.preventDefault()}if(e.key=='ArrowUp'){hl=hl<0?n-1:(hl+n-1)%n;L();e.preventDefault()}if(e.key=='Enter'){const t=$('#ls').querySelectorAll('[data-p]')[hl];t&&pick(+t.dataset.p)}}
 else if(e.key=='ArrowRight')go(1);else if(e.key=='ArrowLeft')go(-1)});
 let wt=0;$('#w').addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&Math.abs(e.deltaX)>30&&Date.now()-wt>500){wt=Date.now();go(e.deltaX>0?1:-1)}},{passive:true});
 let tx=0;$('#w').addEventListener('touchstart',e=>tx=e.touches[0].clientX);$('#w').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60&&!DRG)go(d<0?1:-1)});
@@ -1245,7 +1248,7 @@ function geoSearch(){
     }catch(e){}
   },300);
 }
-$('#q').oninput=()=>{C.forEach(c=>c.show=0);L();geoSearch()};
+$('#q').oninput=()=>{C.forEach(c=>c.show=0);hl=null;L();geoSearch()};
 function addHome(g,shouldSelect){
   if(!shouldSelect()||!Number.isFinite(g.lat)||!Number.isFinite(g.lon))return;
   const i=mk(g);
