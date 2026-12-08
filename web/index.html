@@ -419,7 +419,7 @@ const tzo=c=>{if(c.off!=null)return c.off/3600;try{const v=new Intl.DateTimeForm
 </script>
 <script>
 const $=s=>document.querySelector(s);const PAL=document.querySelector('#pal');
-const APP_VERSION='0.1.11';
+const APP_VERSION='0.1.12';
 const desktopUpdates=!!window.__TAURI__?.core&&/Windows|Macintosh/i.test(navigator.userAgent);
 let updateCheck=null,readyUpdate=null,manualUpdateCheck=false;
 const updateSettings=()=>`<div class="update-settings"><small>${tr('Version','Sürüm')} ${APP_VERSION}</small>${desktopUpdates?`<div class="sg"><button type="button" data-check-update ${updateCheck?'disabled':''}>${updateCheck?tr('Checking for updates…','Güncellemeler denetleniyor…'):readyUpdate?tr('Restart to update','Güncellemek için yeniden başlat'):tr('Check for updates','Güncellemeleri denetle')}</button></div>`:''}</div>`;
@@ -900,6 +900,7 @@ const skylineProfiles=[
   ["Rio de Janeiro",-22.91,-43.17,"Christ the Redeemer and Sugarloaf Mountain","M-40 290 32 236 72 224 113 181 150 216 199 234 243 231Q279 181 318 172Q360 167 397 231l43 59zM104 196v-57L61 129v-12l43 8v-13a10 10 0 0 1 20 0v13l43-8v12l-43 10v57z",true]
 ];
 const skylineCoordinates=new Map(Object.entries({
+  Cork:[51.8985,-8.4756],
   Paris:[48.86,2.35],London:[51.51,-.13],Tokyo:[35.68,139.69],'New York':[40.71,-74.01],
   Istanbul:[41.01,28.98],Sydney:[-33.87,151.21],Reykjavik:[64.15,-21.94],Calicut:[11.25,75.78],
   Lisbon:[38.72,-9.14],Singapore:[1.29,103.85],Oslo:[59.91,10.75],'Mexico City':[19.43,-99.13],Berlin:[52.52,13.4]
@@ -920,13 +921,29 @@ const cityAliases=new Map(Object.entries({
   'krung thep maha nakhon':'Bangkok','hong kong island':'Hong Kong','taipei city':'Taipei'
 }));
 function skylineCity(d){
-  const key=cityNameKey(d.n);
-  const city=cityAliases.get(key)||skylineNames.get(key);
-  const coordinates=skylineCoordinates.get(city);
-  if(!coordinates)return '';
-  const [lat,lon]=coordinates;
-  const longitudeDistance=Math.abs(((d.lon-lon+540)%360)-180)*Math.cos(lat*Math.PI/180);
-  return Number.isFinite(d.lat)&&Number.isFinite(d.lon)&&Math.hypot(d.lat-lat,longitudeDistance)<=.65?city:'';
+  if(!Number.isFinite(d.lat)||!Number.isFinite(d.lon))return '';
+  const matchName=name=>{
+    const key=cityNameKey(name);
+    return cityAliases.get(key)||skylineNames.get(key);
+  };
+  const distance=([lat,lon])=>{
+    const longitudeDistance=Math.abs(((d.lon-lon+540)%360)-180)*Math.cos(lat*Math.PI/180);
+    return Math.hypot(d.lat-lat,longitudeDistance);
+  };
+
+  // Prefer explicit city names from geocoding, with a distance check for namesakes.
+  for(const name of [d.n,...(d.k||'').split(',')]){
+    const city=matchName(name);
+    const coordinates=skylineCoordinates.get(city);
+    if(coordinates&&distance(coordinates)<=.65)return city;
+  }
+
+  // Some providers return only the district and country. Use proximity only
+  // when a single supported urban center is nearby.
+  const candidates=[...skylineCoordinates].filter(([city,coordinates])=>
+    distance(coordinates)<=(city==='Istanbul'?.29:.15)
+  );
+  return candidates.length===1?candidates[0][0]:'';
 }
 const losAngeles=`<g>
 <title>Griffith Observatory and the Hollywood sign</title>
@@ -938,6 +955,14 @@ const losAngeles=`<g>
 </g>`;
 Object.assign(LM,{
   'Los Angeles':losAngeles,
+  Cork:`<g>
+    <title>St Fin Barre’s Cathedral and Cork rooftops</title>
+    <path opacity='.35' d='M-40 262Q24 225 84 240T184 242T290 228T440 246V290H-40Z'/>
+    <path d='M-40 290v-26h35l18-16 18 16h13v-9l19-17 19 17h16v-11l17-15 18 15h10v46zM250 290v-28h20l20-17 20 17h14v-14l18-17 18 17h17v11l17-15 17 15h29v31z'/>
+    <path d='M133 290v-65l22-20h24l20-30 25 30h26l20 20v65z'/>
+    <path d='M145 278v-85h-4l5-9 10-49 10 49 5 9h-4v85zM184 257v-88h-5l6-11 13-69 13 69 6 11h-5v88zM225 280v-86h-4l5-9 11-54 11 54 5 9h-4v86z'/>
+    <g fill='var(--city-detail)' opacity='.55'><circle cx='199' cy='224' r='7'/><path d='M152 216v-13l4-6 4 6v13zM233 218v-13l4-6 4 6v13zM192 284v-22l7-10 7 10v22z'/></g>
+  </g>`,
   Istanbul:bosphorus+silhouette(-12,.93,galata)+silhouette(146,.78,istanbulDomes)+silhouette(344,1,maidens),
   Tokyo:silhouette(57,.70,LM.Tokyo)+silhouette(12,.74,pagoda)+silhouette(292,1,skytree),
   'New York':silhouette(122,.9,empire)+silhouette(-6,.93,statue)+silhouette(253,.98,chrysler),
@@ -1900,7 +1925,7 @@ function shareWidget(invoke,city){
   if(key===lastWidget)return;
   lastWidget=key;
   const art=cityArtwork(city), image=new Image();
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="180" viewBox="-40 100 480 192" style="--city-detail:${art.detail}">${art.skyline}</svg>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="180" viewBox="-40 76 480 216" style="--city-detail:${art.detail}">${art.skyline}</svg>`;
   function publish(skyline){
     if(lastWidget!==key)return;
     const payload=JSON.stringify({city:city.n,lat:city.lat,lon:city.lon,unit:S.u,skyline});

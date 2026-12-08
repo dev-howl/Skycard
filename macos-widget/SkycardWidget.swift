@@ -114,6 +114,7 @@ private func symbol(_ code: Int, day: Bool = true) -> String {
 struct WeatherView: View {
     @Environment(\.widgetFamily) private var family
     let entry: WeatherEntry
+    private var isDay: Bool { entry.forecast?.current.is_day == 1 }
 
     var body: some View {
         Group {
@@ -121,19 +122,28 @@ struct WeatherView: View {
                 HStack(spacing: 16) {
                     VStack(alignment: .leading, spacing: 5) {
                         Text(city.city).font(.headline).lineLimit(1)
-                        Image(systemName: symbol(forecast.current.weather_code, day: forecast.current.is_day == 1))
-                            .symbolRenderingMode(.multicolor)
-                            .font(.title2)
-                        Text(city.degrees(forecast.current.temperature_2m))
-                            .font(.system(size: 36, weight: .light))
+                        HStack(spacing: 6) {
+                            Text(city.degrees(forecast.current.temperature_2m))
+                                .font(.system(size: 40, weight: .light))
+                                .monospacedDigit()
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.65)
+                            Image(systemName: symbol(forecast.current.weather_code, day: isDay))
+                                .symbolRenderingMode(.hierarchical)
+                                .font(.system(size: 20))
+                        }
                         if let high = forecast.daily.temperature_2m_max.first,
                            let low = forecast.daily.temperature_2m_min.first {
                             Text("H \(city.degrees(high))  L \(city.degrees(low))").font(.caption)
                         }
                     }
                     Spacer(minLength: 0)
-                    if family == .systemMedium { hourly(city, forecast) }
+                    if family == .systemMedium {
+                        Rectangle().fill(.white.opacity(0.25)).frame(width: 1, height: 46)
+                        hourly(city, forecast)
+                    }
                 }
+                .padding(.top, 12)
             } else {
                 VStack(alignment: .leading, spacing: 8) {
                     Label(entry.city?.city ?? "Skycard", systemImage: "cloud.sun").font(.headline)
@@ -146,17 +156,43 @@ struct WeatherView: View {
         .containerBackground(for: .widget) {
             ZStack(alignment: .bottom) {
                 skyGradient
-                if family == .systemMedium,
-                   let skyline = entry.city?.skyline,
+                if let skyline = entry.city?.skyline,
                    let data = Data(base64Encoded: skyline),
                    let image = NSImage(data: data) {
-                    Image(nsImage: image)
-                        .resizable()
-                        .scaledToFit()
-                        .opacity(0.38)
+                    GeometryReader { geometry in
+                        Image(nsImage: image)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: geometry.size.width, height: geometry.size.height, alignment: .bottom)
+                            .clipped()
+                    }
+                    .frame(height: family == .systemMedium ? 52 : 44)
+                    .opacity(0.72)
+                    .accessibilityHidden(true)
+                }
+                if entry.forecast != nil {
+                    horizon.frame(height: 35)
+                        .frame(maxHeight: .infinity, alignment: .top)
                         .accessibilityHidden(true)
                 }
             }
+            .clipped()
+        }
+    }
+
+    private var horizon: some View {
+        GeometryReader { geometry in
+            let width = geometry.size.width
+            Path { path in
+                path.move(to: CGPoint(x: width * 0.13, y: 32))
+                path.addQuadCurve(to: CGPoint(x: width * 0.87, y: 32),
+                                  control: CGPoint(x: width / 2, y: 0))
+            }
+            .stroke(.white.opacity(0.55), style: StrokeStyle(lineWidth: 1, lineCap: .round, dash: [1, 4]))
+            Image(systemName: isDay ? "sun.max.fill" : "moon.fill")
+                .font(.system(size: 13))
+                .foregroundStyle(isDay ? Color.yellow : Color.white)
+                .position(x: width / 2, y: 16)
         }
     }
 
@@ -178,10 +214,14 @@ struct WeatherView: View {
         return HStack(spacing: 9) {
             ForEach(Array(indices), id: \.self) { index in
                 VStack(spacing: 6) {
-                    Text(Date(timeIntervalSince1970: Double(hours.time[index])), format: style).lineLimit(1)
+                    Text(Date(timeIntervalSince1970: Double(hours.time[index])), format: style)
+                        .lineLimit(1).minimumScaleFactor(0.7)
                     Image(systemName: symbol(hours.weather_code[index], day: forecast.current.is_day == 1))
                     Text(city.degrees(hours.temperature_2m[index]))
-                }.font(.caption2)
+                }
+                .font(.caption2)
+                .monospacedDigit()
+                .frame(maxWidth: .infinity)
             }
         }
     }
