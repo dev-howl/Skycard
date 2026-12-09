@@ -153,6 +153,9 @@ struct WeatherView: View {
             }
         }
         .foregroundStyle(.white)
+        // Keep the weather artwork visible in macOS widget stacks and when the
+        // system is in a transparent/desktop tinting mode.
+        .background(skyGradient)
         .containerBackground(for: .widget) {
             ZStack(alignment: .bottom) {
                 skyGradient
@@ -162,9 +165,8 @@ struct WeatherView: View {
                     GeometryReader { geometry in
                         Image(nsImage: image)
                             .resizable()
-                            .scaledToFill()
+                            .scaledToFit()
                             .frame(width: geometry.size.width, height: geometry.size.height, alignment: .bottom)
-                            .clipped()
                     }
                     .frame(height: family == .systemMedium ? 52 : 44)
                     .opacity(0.72)
@@ -233,6 +235,7 @@ struct SkycardWidget: Widget {
         StaticConfiguration(kind: kind, provider: WeatherProvider()) { WeatherView(entry: $0) }
             .configurationDisplayName("Skycard Weather")
             .description("See the current weather and hourly forecast for your selected city.")
+            .containerBackgroundRemovable(false)
             .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
