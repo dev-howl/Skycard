@@ -203,7 +203,8 @@ html.tauri body{justify-content:flex-start;gap:0}
 html.widget-mode body>:not(#win-widget){visibility:hidden!important;pointer-events:none!important;position:absolute!important}
 html.widget-mode #win-widget{display:grid;position:relative;isolation:isolate;overflow:hidden;width:192px;height:176px;border-radius:24px;padding:33px 15px 28px;color:white;grid-template-columns:minmax(0,1fr);align-items:center;background:var(--widget-sky);user-select:none}
 html.widget-mode #win-widget[data-size="m"]{width:380px;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:12px}
-.win-widget-scene{position:absolute;inset:auto 0 0;height:59px;z-index:-1;pointer-events:none}
+.win-widget-scene{position:absolute;inset:auto 0 0;height:78px;z-index:-1;pointer-events:none}
+html.widget-mode #win-widget[data-size="m"] .win-widget-scene{height:92px}
 .win-widget-scene svg{width:100%;height:100%;display:block}
 .win-widget-horizon{position:absolute;top:7px;left:15%;width:70%;height:30px;pointer-events:none}
 .win-widget-current{display:grid;justify-items:start;gap:3px;min-width:0}
@@ -1974,7 +1975,7 @@ if(windowsDesktop){
       const hour=(Math.floor(S.tod)+offset)%24;
       return `<span><time>${f24(hour)}</time>${ic(kd(d,hour).k,hour<d.sr||hour>=d.ss,16)}<b>${T(tpf(d,hour))}°</b></span>`;
     }).join(''):'';
-    put(widget,`<div class="win-widget-scene" aria-hidden="true"><svg viewBox="-40 76 480 216" preserveAspectRatio="xMidYMax slice" style="--city-detail:${art.detail}">${art.skyline}</svg></div>
+    put(widget,`<div class="win-widget-scene" aria-hidden="true"><svg viewBox="-40 76 480 216" preserveAspectRatio="xMidYMax meet" style="--city-detail:${art.detail}">${art.skyline}</svg></div>
       <svg class="win-widget-horizon" viewBox="0 0 160 34" aria-hidden="true">
         <path d="M3 29Q80 -8 157 29" fill="none" stroke="#fff9" stroke-dasharray="2 4"/>
         ${phase.day?'<circle cx="80" cy="11" r="6" fill="#ffe27a"/>':'<path d="M81 4a7 7 0 1 0 6 10A7 7 0 0 1 81 4Z" fill="#edf5ff"/>'}
