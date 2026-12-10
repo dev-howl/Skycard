@@ -15,6 +15,10 @@
 
 ---
 
+<div align="center">
+  <img src="docs/screenshots/home.png" width="300" alt="Skycard home screen with the Istanbul skyline, current weather, hourly and seven-day forecast">
+</div>
+
 ## Features
 
 | Feature | What you can do |
@@ -24,8 +28,8 @@
 | **Sun and moon** | Follow the current position along the dashed path and check sunrise, sunset, and daylight hours. |
 | **Weather map** | Explore rain, wind, temperature, and cloud layers. |
 | **Local radio** | Browse stations near the selected city and play available streams. |
-| **Weather postcards** | Copy a shareable weather postcard with the city’s skyline. |
-| **Desktop widgets** | Use Skycard in a borderless desktop window that reopens where you left it, or add the native Skycard Weather widget to macOS. |
+| **Weather postcards** | Export and share a weather postcard with the city’s skyline. |
+| **Desktop widgets** | Use Skycard in a borderless desktop window that reopens where you left it, or add the native Skycard Weather widget to macOS. On Windows, minimize the app to get the same compact widget views. |
 | **Tray** | Hover the tray or menu bar icon for the current weather. Right-click for Show, Refresh and Quit. Closing the window keeps Skycard running in the tray. |
 | **Mobile presentation** | Android and mobile web use the Sky theme and a portrait-only layout. Android silhouettes stay still instead of reacting to device tilt. |
 | **Background updates** | Desktop builds check GitHub Releases, download and verify updates in the background, then ask only for the final restart. |
@@ -35,6 +39,36 @@
 1. Open [Skycard Web](https://dev-howl.github.io/Skycard/) or install the app for your device.
 2. Allow location access to start with a local forecast, or use the city selector to search for a place.
 3. Open the forecast, map, or radio for the selected city. Use **Settings** to change temperature and wind units.
+
+## Screenshots
+
+### Forecast, map and radio
+
+| Today in detail | Weather map | Local radio |
+| --- | --- | --- |
+| <img src="docs/screenshots/today-details.png" width="260" alt="Today view with wind, UV index, humidity, pressure, visibility and rain chance"> | <img src="docs/screenshots/weather-map.png" width="260" alt="Precipitation map with a forecast time selector"> | <img src="docs/screenshots/radio.png" width="260" alt="List of radio stations near the selected city with a player bar"> |
+
+### Cities and settings
+
+| City search | Settings |
+| --- | --- |
+| <img src="docs/screenshots/city-search.png" width="260" alt="City search with a use my location option and saved cities"> | <img src="docs/screenshots/settings.png" width="260" alt="Settings for desktop widget, start at login, size, skin and updates"> |
+
+### Desktop widgets
+
+Skycard Weather comes in a small and a medium size. The medium widget adds the hourly forecast. On macOS you can add them from **Edit Widgets**, and on Windows the same views appear when you minimize the app.
+
+| Small | Medium |
+| --- | --- |
+| <img src="docs/screenshots/widget-small.png" width="220" alt="Small widget with the city, temperature, daily high and low, and skyline"> | <img src="docs/screenshots/widget-medium.png" width="400" alt="Medium widget with the hourly forecast and skyline"> |
+
+### Weather postcard
+
+Export a postcard from the app and share it. It shows the city, temperature, sunrise and sunset, wind and conditions.
+
+<div align="center">
+  <img src="docs/screenshots/postcard.png" width="420" alt="Weather boarding pass postcard for Istanbul with sunrise, sunset, wind and status">
+</div>
 
 ## Downloads
 
@@ -53,7 +87,7 @@ On iPhone, open Skycard in Safari and choose **Share → Add to Home Screen**. E
 
 ## macOS widgets
 
-Open Skycard once after installing it. In **Edit Widgets**, look for **Skycard Weather**. The small widget shows current conditions and today’s high and low. The medium widget adds the hourly forecast and city skyline. macOS manages the widget’s refresh schedule separately from the app.
+Open Skycard once after installing it. In **Edit Widgets**, look for **Skycard Weather**. The small widget shows current conditions and today’s high and low. The medium widget adds the hourly forecast and city skyline. macOS manages the widget’s refresh schedule separately from the app. On Windows, minimize the app to switch to the same compact widget views.
 
 ## Build from source
 
