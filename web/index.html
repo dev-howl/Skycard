@@ -645,7 +645,7 @@ const p2=v=>String(v%24).padStart(2,'0')+':00',hl=rain.length?`${tr(/snow/.test(
 const D=DAY(d,7),mn=Math.min(...D.map(x=>x.lo)),mx=Math.max(...D.map(x=>x.hi)),sp=(mx-mn)||1,hu=v=>Math.max(0,Math.min(200,190-v*5));
 return `<div class=gl style="padding:10px 12px;gap:8px;justify-content:flex-start"><div class=hd style="display:flex;justify-content:space-between"><span>${hl}</span><span>${tr('Wind','Rüzgâr')} ${Wd(d.w)}</span></div><div class=pr><div class=pl2><span>AQI ${d.aqi==null?'—':d.aqi+' · '+tr(lb,lb==='Good'?'İyi':lb==='Moderate'?'Orta':lb)}</span><span class=bar2 style="background:linear-gradient(90deg,#22c55e,#facc15,#a855f7,#be123c)"><i style="left:${Math.min(94,d.aqi/2)}%"></i></span></div><div class=pl2><span>${tr('Clouds','Bulutlar')} ${d.cl}% · ${tr(cw,cw==='Clean'?'Açık':cw==='Partly'?'Parçalı':cw==='Cloudy'?'Bulutlu':'Kapalı')}</span><span class=bar2><u style="width:${Math.max(6,d.cl)}%"></u></span></div></div><div class=hs2><svg class=cv width="${n*44}" height="26" viewBox="0 0 ${n*44} 26"><polyline points="${pts.join(' ')}" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5" stroke-linejoin="round"/>${dots}</svg>${cols}</div><div class=dk>${D.map((x,i)=>`<div data-dy=${i} style="cursor:pointer"><i>${x.n}</i>${ic(x.q.k,0,20)}<b>${T(x.hi)}°</b><span class=vb><u style="bottom:${(x.lo-mn)/sp*100}%;height:${Math.max(10,(x.hi-x.lo)/sp*100)}%;background:linear-gradient(0deg,hsl(${hu(x.lo)} 80% 60%),hsl(${hu(x.hi)} 85% 55%))"></u></span><s>${T(x.lo)}°</s></div>`).join('')}</div><div class="android-home-details"><div><small>${tr('Feels like','Hissedilen')}</small><strong>${T(d.f)}°</strong></div><div><small>${tr('Sunrise','Gün doğumu')}</small><strong>${f24(d.sr)}</strong></div><div><small>${tr('Sunset','Gün batımı')}</small><strong>${f24(d.ss)}</strong></div></div></div>`}
 function detR(d){const sh=$('#sh'),oc=$('#sc'),y0=oc?oc.scrollTop:0,i=S.dy,r=Math.abs(Math.sin((i+3)*91.7+d.n.length*17.3)*9999)%1,dy_=DAY(d,7)[i],hi=dy_.hi,lo=dy_.lo,q=dy_.q,wet=/rain|storm|snow/.test(q.k),w=d.D?Math.round(i?d.D.wmax[Math.min(6,i+(d.sh||0))]:d.w):Math.round(d.w*(i?.75+r*.6:1)),dir=d.D?Math.round(i?d.D.wdir[Math.min(6,i+(d.sh||0))]:d.wd):Math.round((d.n.length*47+i*23)%360),P=sun(d),uv=d.H?Math.max(0,Math.round(i?d.D.uv[Math.min(6,i+(d.sh||0))]:hv(d,'uv',0))):!i&&!P.day?0:Math.max(0,Math.round(9*(1-d.cl/120)*(wet?.45:1))),hum=d.H?Math.round(hv(d,'hu',i)):Math.min(98,Math.round(45+d.cl*.45+(wet?12:0))),pr=d.H?Math.round(hv(d,'pr',i)):Math.round(1013-(d.cl-50)*.2-(wet?4:0)),vis=d.H?Math.round(hv(d,'vis',i)/100)/10:q.k=='fog'?1.5:wet?6:Math.round((10-d.cl/25)*10)/10,dl=d.ss-d.sr,f=i?.5:P.f,wd=Wd(w).split(' '),dn=x=>x?new Date(Date.now()+x*864e5).toLocaleDateString(dateLocale(),{weekday:'short'}):tr('Today','Bugün'),
-nm={clear:'Clear',pcloud:'Partly cloudy',cloud:'Cloudy',rain:'Rain',storm:'Thunderstorms',snow:'Snow',fog:'Fog'},bars=[...Array(24)].map((_,j)=>d.H?(d.H.pp[Math.min(d.H.pp.length-1,i?(i+(d.sh||0))*24+(Math.floor(S.tod)+j)%24:HX(d,(Math.floor(S.tod)+j)%24))]||0):kd(d,(Math.floor(S.tod)+j+i*5)%24).p),h0=Math.floor(S.tod);sh.classList.toggle('on',S.v==1);
+nm={clear:'Clear',pcloud:'Partly cloudy',cloud:'Cloudy',rain:'Rain',storm:'Thunderstorms',snow:'Snow',fog:'Fog'},dayStart=(i+(d.sh||0))*24,bars=[...Array(24)].map((_,j)=>d.H?(d.H.pp[Math.min(d.H.pp.length-1,dayStart+j)]||0):kd(d,j).p),h0=0;sh.classList.toggle('on',S.v==1);
 const chips=`<div class=dc>${[...Array(7)].map((_,j)=>`<button data-dy=${j} class="${j==i?'on':''}">${dn(j)}</button>`).join('')}</div>`;
 const cmp=`<svg width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="33" fill="none" stroke="#8884"/><text x="36" y="11" font-size="8" text-anchor="middle" fill="currentColor" opacity=".6">N</text><g transform="rotate(${dir} 36 36)"><path d="M36 16l6 20H30z" fill="#2ea8f0"/><path d="M36 56l-6-20h12z" fill="#8886"/></g><circle cx="36" cy="36" r="3" fill="currentColor"/></svg>`;
 const gg=`<svg width="84" height="48" viewBox="0 0 84 48"><path d="M8 44A34 34 0 0 1 76 44" fill="none" stroke="#8883" stroke-width="6" stroke-linecap="round"/><path d="M8 44A34 34 0 0 1 76 44" fill="none" stroke="#facc15" stroke-width="6" stroke-linecap="round" stroke-dasharray="${uv/11*107} 107"/></svg>`;
@@ -1272,6 +1272,7 @@ function addHome(g,shouldSelect){
   else if(autoCity!==i)autoCity=null;
   S.ci=S.add.indexOf(i);
   S.now=1;
+  wxSave();
   R();
 }
 async function ipLoc(shouldSelect){
@@ -1287,6 +1288,7 @@ async function ipLoc(shouldSelect){
 function here(shouldSelect=()=>true){
   if(!navigator.geolocation)return ipLoc(shouldSelect);
   navigator.geolocation.getCurrentPosition(async p=>{
+    try{localStorage.setItem('wxLocationAsked','1')}catch(e){}
     if(!shouldSelect())return;
     const lat=p.coords.latitude,lon=p.coords.longitude;
     let n='My location',k='';
@@ -1299,7 +1301,7 @@ function here(shouldSelect=()=>true){
       }
     }catch(e){}
     addHome({n,k,lat,lon,tz:Intl.DateTimeFormat().resolvedOptions().timeZone},shouldSelect);
-  },()=>ipLoc(shouldSelect),{enableHighAccuracy:true,timeout:8000,maximumAge:60000});
+  },()=>{try{localStorage.setItem('wxLocationAsked','1')}catch(e){};ipLoc(shouldSelect)},{enableHighAccuracy:true,timeout:8000,maximumAge:60000});
 }
 const CITY_LIST_VERSION=3;
 // Previous starter cities remain searchable, but are no longer preloaded.
@@ -1383,6 +1385,7 @@ function wxLoad(){
           autoCity=lastId;
           S.add.unshift(lastId);
         }
+        if(last.isDevice)startAtDevice=false;
       }
       const selectedIndex=S.add.indexOf(lastId);
       if(selectedIndex>=0){
@@ -1500,7 +1503,7 @@ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLo
 try{if(!localStorage.getItem('wxTip')){localStorage.setItem('wxTip',1);setTimeout(()=>toast(matchMedia('(pointer:coarse)').matches?'Tip: swipe left or right to switch city':'Tip: '+(IS_MAC?'⌘':'Ctrl+')+'K to search · ← → switch city',4500),1500)}}catch(e){}
 wxLoad();if(!window.__TAURI__)S.skin='sky';wxSave();R();document.documentElement.classList.add('skycard-ready');
 const startupCity=cd();
-if(startAtDevice)here(()=>cd()===startupCity);
+try{if(startAtDevice&&!localStorage.getItem('wxLocationAsked'))here(()=>cd()===startupCity)}catch(e){if(startAtDevice)here(()=>cd()===startupCity)}
 </script>
 <style>
 #rbtn{display:flex;align-items:center;justify-content:center;gap:7px;height:30px;max-width:100%;margin-top:3px;padding:0 13px 0 10px;border-radius:99px;background:#ffffff38;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #ffffff80;color:#fff;font-size:11.5px;font-weight:500;letter-spacing:.02em;box-shadow:0 4px 14px #0002;transition:background .3s,transform .15s}
